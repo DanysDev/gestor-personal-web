@@ -1,0 +1,237 @@
+<app-topbar eyebrow="Banco de ideas" title="Ideas">
+  <app-button headerAction variant="primary" (onClick)="captureForm.controls.content.setValue(''); $any($event.target).closest('app-topbar').nextElementSibling?.querySelector('textarea')?.focus()">Capturar</app-button>
+</app-topbar>
+
+<!-- Captura rápida -->
+<section class="idea-capture">
+  <textarea
+    class="idea-capture__input"
+    [formControl]="captureForm.controls.content"
+    placeholder="Escribe una idea sin filtro — captura ahora, clasifica después..."
+    rows="3"
+    (keydown.ctrl.enter)="capture()"
+  ></textarea>
+  <div class="idea-capture__actions">
+    <small class="idea-capture__hint">Ctrl+Enter para guardar</small>
+    <app-button variant="primary" [loading]="saving()" (onClick)="capture()">Guardar idea</app-button>
+  </div>
+</section>
+
+<section class="ideas-layout">
+  <!-- Columna principal -->
+  <div class="ideas-main">
+    <!-- Filtros -->
+    <div class="idea-filters">
+      <button class="idea-filter" [class.active]="activeFilter() === 'TODAS'" (click)="setFilter('TODAS')">
+        Todas
+      </button>
+      <button class="idea-filter idea-filter--new" [class.active]="activeFilter() === 'PENDIENTE'" (click)="setFilter('PENDIENTE')">
+        Nuevas <span class="filter-count">{{ counts().PENDIENTE }}</span>
+      </button>
+      <button class="idea-filter idea-filter--reviewing" [class.active]="activeFilter() === 'REVISANDO'" (click)="setFilter('REVISANDO')">
+        Revisando <span class="filter-count">{{ counts().REVISANDO }}</span>
+      </button>
+      <button class="idea-filter idea-filter--actionable" [class.active]="activeFilter() === 'ACCIONABLE'" (click)="setFilter('ACCIONABLE')">
+        Accionables <span class="filter-count">{{ counts().ACCIONABLE }}</span>
+      </button>
+      <button class="idea-filter idea-filter--archived" [class.active]="activeFilter() === 'ARCHIVADO'" (click)="setFilter('ARCHIVADO')">
+        Archivadas <span class="filter-count">{{ counts().ARCHIVADO }}</span>
+      </button>
+    </div>
+
+    <!-- Lista de ideas -->
+    @if (loading()) {
+      <div class="idea-grid">
+
+        <article class="idea-card">
+          <header class="idea-card__header">
+            <span class="sk-idea-badge"><app-skeleton variant="rect" width="48px" height="18px" /></span>
+            <app-skeleton variant="text" width="36px" height="10px" />
+          </header>
+          <app-skeleton variant="text" width="80%" height="13px" />
+          <app-skeleton variant="text" width="62%" height="13px" />
+          <app-skeleton variant="text" width="40%" height="13px" />
+          <footer class="idea-card__footer">
+            <div class="idea-status-actions">
+              <app-skeleton variant="rect" width="60px" height="22px" />
+              <app-skeleton variant="rect" width="72px" height="22px" />
+            </div>
+            <div class="idea-primary-actions">
+              <app-skeleton variant="rect" width="60px" height="22px" />
+              <app-skeleton variant="rect" width="52px" height="22px" />
+            </div>
+          </footer>
+        </article>
+
+        <article class="idea-card">
+          <header class="idea-card__header">
+            <span class="sk-idea-badge"><app-skeleton variant="rect" width="48px" height="18px" /></span>
+            <app-skeleton variant="text" width="36px" height="10px" />
+          </header>
+          <app-skeleton variant="text" width="70%" height="13px" />
+          <app-skeleton variant="text" width="48%" height="13px" />
+          <footer class="idea-card__footer">
+            <div class="idea-status-actions">
+              <app-skeleton variant="rect" width="60px" height="22px" />
+              <app-skeleton variant="rect" width="72px" height="22px" />
+            </div>
+            <div class="idea-primary-actions">
+              <app-skeleton variant="rect" width="60px" height="22px" />
+              <app-skeleton variant="rect" width="52px" height="22px" />
+            </div>
+          </footer>
+        </article>
+
+        <article class="idea-card idea-card--reviewing">
+          <header class="idea-card__header">
+            <span class="sk-idea-badge"><app-skeleton variant="rect" width="68px" height="18px" /></span>
+            <app-skeleton variant="text" width="36px" height="10px" />
+          </header>
+          <app-skeleton variant="text" width="64%" height="13px" />
+          <app-skeleton variant="text" width="80%" height="13px" />
+          <app-skeleton variant="text" width="52%" height="13px" />
+          <footer class="idea-card__footer">
+            <div class="idea-status-actions">
+              <app-skeleton variant="rect" width="60px" height="22px" />
+              <app-skeleton variant="rect" width="72px" height="22px" />
+            </div>
+            <div class="idea-primary-actions">
+              <app-skeleton variant="rect" width="60px" height="22px" />
+              <app-skeleton variant="rect" width="52px" height="22px" />
+            </div>
+          </footer>
+        </article>
+
+        <article class="idea-card idea-card--actionable">
+          <header class="idea-card__header">
+            <span class="sk-idea-badge"><app-skeleton variant="rect" width="76px" height="18px" /></span>
+            <app-skeleton variant="text" width="36px" height="10px" />
+          </header>
+          <app-skeleton variant="text" width="72%" height="13px" />
+          <app-skeleton variant="text" width="44%" height="13px" />
+          <footer class="idea-card__footer">
+            <div class="idea-status-actions">
+              <app-skeleton variant="rect" width="60px" height="22px" />
+              <app-skeleton variant="rect" width="60px" height="22px" />
+            </div>
+            <div class="idea-primary-actions">
+              <app-skeleton variant="rect" width="60px" height="22px" />
+              <app-skeleton variant="rect" width="52px" height="22px" />
+            </div>
+          </footer>
+        </article>
+
+      </div>
+    } @else if (error()) {
+      <app-error-state (retry)="svc.load()" />
+    } @else if (filtered().length === 0) {
+      <app-empty-state
+        title="Sin ideas aquí"
+        description="Captura tu próxima idea en el campo de arriba."
+      />
+    } @else {
+      <div class="idea-grid">
+        @for (idea of filtered(); track idea.id) {
+          <article class="idea-card" [class]="'idea-card--' + statusClass(idea.status)">
+            <header class="idea-card__header">
+              <span class="idea-status-badge idea-status-badge--{{ statusClass(idea.status) }}">
+                {{ statusLabel(idea.status) }}
+              </span>
+              <small class="idea-card__date">{{ formatDate(idea.createdAt) }}</small>
+            </header>
+
+            <p class="idea-card__content">{{ truncate(idea.content) }}</p>
+
+            <footer class="idea-card__footer">
+              <!-- Cambio de estado -->
+              @if (idea.status !== 'CONVERTIDO' && idea.status !== 'ARCHIVADO') {
+                <div class="idea-status-actions">
+                  @if (idea.status !== 'PENDIENTE') {
+                    <button class="idea-btn idea-btn--ghost" (click)="setStatus(idea, 'PENDIENTE')">Nueva</button>
+                  }
+                  @if (idea.status !== 'REVISANDO') {
+                    <button class="idea-btn idea-btn--ghost" (click)="setStatus(idea, 'REVISANDO')">Revisando</button>
+                  }
+                  @if (idea.status !== 'ACCIONABLE') {
+                    <button class="idea-btn idea-btn--highlight" (click)="setStatus(idea, 'ACCIONABLE')">Accionable</button>
+                  }
+                </div>
+              }
+
+              <!-- Acciones principales -->
+              <div class="idea-primary-actions">
+                @if (idea.status !== 'CONVERTIDO' && idea.status !== 'ARCHIVADO') {
+                  <button class="idea-btn idea-btn--convert" (click)="askConvert(idea)">→ Tarea</button>
+                  <button class="idea-btn idea-btn--archive" (click)="archive(idea)">Archivar</button>
+                }
+                @if (idea.status === 'CONVERTIDO') {
+                  <span class="idea-converted-label">Convertida en tarea</span>
+                }
+              </div>
+            </footer>
+          </article>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="ideas-side">
+    <app-panel headerKicker="Pipeline" headerKickerVariant="ideas" headerTitle="Estado actual">
+      <div class="pipeline-stats">
+        <div class="pipeline-row">
+          <span class="pipeline-dot pipeline-dot--new"></span>
+          <span class="pipeline-label">Nuevas</span>
+          <strong class="pipeline-count">{{ counts().PENDIENTE }}</strong>
+        </div>
+        <div class="pipeline-row">
+          <span class="pipeline-dot pipeline-dot--reviewing"></span>
+          <span class="pipeline-label">Revisando</span>
+          <strong class="pipeline-count">{{ counts().REVISANDO }}</strong>
+        </div>
+        <div class="pipeline-row">
+          <span class="pipeline-dot pipeline-dot--actionable"></span>
+          <span class="pipeline-label">Accionables</span>
+          <strong class="pipeline-count">{{ counts().ACCIONABLE }}</strong>
+        </div>
+        <div class="pipeline-row">
+          <span class="pipeline-dot pipeline-dot--converted"></span>
+          <span class="pipeline-label">Convertidas</span>
+          <strong class="pipeline-count">{{ counts().CONVERTIDO }}</strong>
+        </div>
+        <div class="pipeline-row">
+          <span class="pipeline-dot pipeline-dot--archived"></span>
+          <span class="pipeline-label">Archivadas</span>
+          <strong class="pipeline-count">{{ counts().ARCHIVADO }}</strong>
+        </div>
+      </div>
+    </app-panel>
+
+    <app-panel headerKicker="Revision creativa" headerKickerVariant="ideas" headerTitle="Pregunta del dia">
+      <p class="creative-question">
+        ¿Qué problema pequeño de tu día a día podría resolverse con algo que ya sabes hacer?
+      </p>
+    </app-panel>
+
+    <app-panel headerKicker="Siguiente paso" headerKickerVariant="productivity" headerTitle="Flujo recomendado">
+      <ol class="next-steps">
+        <li>Captura sin filtro — no te autocensures</li>
+        <li>Revisa las nuevas: ¿vale la pena desarrollarla?</li>
+        <li>Marca como <em>Accionable</em> las que tienen un paso concreto</li>
+        <li>Convierte en tarea o archiva el resto</li>
+      </ol>
+    </app-panel>
+  </aside>
+</section>
+
+<!-- Confirm: convertir en tarea -->
+<app-confirm-dialog
+  [isOpen]="convertConfirmOpen()"
+  title="Convertir en tarea"
+  [message]="'Se creará una tarea con el contenido de esta idea. Podrás editarla desde el módulo de tareas.'"
+  confirmLabel="Convertir"
+  cancelLabel="Cancelar"
+  [confirmLoading]="converting()"
+  (confirm)="confirmConvert()"
+  (cancel)="cancelConvert()"
+/>

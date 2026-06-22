@@ -1,0 +1,32 @@
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  background: var(--color-bg-app);
+}
+
+.app-shell > app-sidebar {
+  width: 280px;
+  width: var(--layout-sidebar, 280px);
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.app-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--spacing-8);
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+@media (max-width: 1023px) {
+  .app-shell {
+    flex-direction: column;
+  }
+  .app-shell > app-sidebar {
+    width: 100%;
+  }
+  .app-main {
+    padding: var(--spacing-4);
+  }
+}

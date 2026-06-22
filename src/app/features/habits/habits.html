@@ -1,0 +1,224 @@
+<app-topbar eyebrow="Constancia diaria" title="Habitos">
+  <app-button headerAction (onClick)="openCreateDrawer()">Nuevo habito</app-button>
+</app-topbar>
+
+<section class="habit-summary">
+  @if (loading() || !summary()) {
+    <article>
+      <app-skeleton variant="text" width="88px" height="10px" />
+      <app-skeleton variant="text" width="48px" height="28px" />
+    </article>
+    <article>
+      <app-skeleton variant="text" width="88px" height="10px" />
+      <app-skeleton variant="text" width="68px" height="28px" />
+    </article>
+    <article>
+      <app-skeleton variant="text" width="140px" height="10px" />
+      <app-skeleton variant="text" width="44px" height="28px" />
+    </article>
+  } @else {
+    @for (stat of summaryStats(); track stat.label) {
+      <article>
+        <span>{{ stat.label }}</span>
+        <strong>{{ stat.value }}</strong>
+      </article>
+    }
+  }
+</section>
+
+<section class="habits-layout">
+  <article class="panel span-2">
+    <app-panel
+      [padding]="true"
+      headerKicker="Check-in"
+      headerKickerVariant="habits"
+      headerTitle="Habitos de hoy"
+    >
+      <span class="panel-badge" headerAction>{{ pendingCount() }} pendientes</span>
+
+      @if (loading()) {
+        <div class="habit-check-list">
+          <div class="habit-check">
+            <app-skeleton variant="circle" width="32px" height="32px" />
+            <div class="habit-info">
+              <app-skeleton variant="text" width="62%" height="14px" />
+              <app-skeleton variant="text" width="40%" height="11px" />
+            </div>
+            <span class="sk-pill"><app-skeleton variant="rect" width="88px" height="22px" /></span>
+          </div>
+          <div class="habit-check">
+            <app-skeleton variant="circle" width="32px" height="32px" />
+            <div class="habit-info">
+              <app-skeleton variant="text" width="72%" height="14px" />
+              <app-skeleton variant="text" width="36%" height="11px" />
+            </div>
+            <span class="sk-pill"><app-skeleton variant="rect" width="108px" height="22px" /></span>
+          </div>
+          <div class="habit-check">
+            <app-skeleton variant="circle" width="32px" height="32px" />
+            <div class="habit-info">
+              <app-skeleton variant="text" width="50%" height="14px" />
+              <app-skeleton variant="text" width="30%" height="11px" />
+            </div>
+          </div>
+          <div class="habit-check">
+            <app-skeleton variant="circle" width="32px" height="32px" />
+            <div class="habit-info">
+              <app-skeleton variant="text" width="44%" height="14px" />
+              <app-skeleton variant="text" width="28%" height="11px" />
+            </div>
+          </div>
+          <div class="habit-check">
+            <app-skeleton variant="circle" width="32px" height="32px" />
+            <div class="habit-info">
+              <app-skeleton variant="text" width="58%" height="14px" />
+              <app-skeleton variant="text" width="34%" height="11px" />
+            </div>
+          </div>
+          <div class="habit-check">
+            <app-skeleton variant="circle" width="32px" height="32px" />
+            <div class="habit-info">
+              <app-skeleton variant="text" width="66%" height="14px" />
+              <app-skeleton variant="text" width="36%" height="11px" />
+            </div>
+            <span class="sk-pill"><app-skeleton variant="rect" width="96px" height="22px" /></span>
+          </div>
+        </div>
+      } @else if (loadError()) {
+        <app-error-state (retry)="load()" />
+      } @else if (activeHabits().length === 0) {
+        <app-empty-state
+          title="No hay habitos activos"
+          description="Crea un habito para empezar a registrar tu constancia diaria."
+        />
+      } @else {
+        <div class="habit-check-list">
+          @for (habit of activeHabits(); track habit.id) {
+            <div class="habit-check" [class.done]="isDoneToday(habit)">
+              <button
+                class="check-btn"
+                [class.checked]="isDoneToday(habit)"
+                (click)="toggleCheckIn(habit)"
+                [attr.aria-label]="habit.name + (isDoneToday(habit) ? ' completado' : ' pendiente')"
+              >
+                @if (isDoneToday(habit)) { ✓ }
+              </button>
+              <div class="habit-info">
+                <strong>{{ habit.name }}</strong>
+                <small>
+                  {{ habit.area?.name ?? 'Sin area' }}
+                  @if (habit.frequency === 'DIARIO') { · diario }
+                  @if (habit.frequency === 'SEMANAL') { · {{ habit.targetCount }} dias/semana }
+                  @if (getStreak(habit) > 0) { · racha {{ getStreak(habit) }} dias }
+                </small>
+              </div>
+              @if (habit.goal) {
+                <span class="habit-goal">{{ habit.goal.title }}</span>
+              }
+              <div class="habit-actions">
+                <button type="button" class="action-btn" (click)="openEditDrawer(habit)">Editar</button>
+                <button type="button" class="action-btn action-btn--delete" (click)="askRemove(habit)">Eliminar</button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </app-panel>
+  </article>
+
+  <aside class="habits-side">
+    <app-panel headerKicker="Semana" headerKickerVariant="habits" headerTitle="Patron reciente">
+      <div class="week-grid" aria-label="Cumplimiento semanal">
+        @for (day of getWeekPattern(); track $index) {
+          <span>{{ day.day }}</span>
+        }
+        @for (day of getWeekPattern(); track $index) {
+          <i class="week-cell" [class]="day.status"></i>
+        }
+      </div>
+    </app-panel>
+
+    <app-panel headerKicker="Conectados a metas" headerKickerVariant="goals" headerTitle="Impacto">
+      @if (impactList().length === 0) {
+        <p class="muted">Ningun habito conectado a metas.</p>
+      } @else {
+        <div class="impact-list">
+          @for (item of impactList(); track item.goalTitle) {
+            <span>{{ item.goalTitle }} <strong>{{ item.count }} habitos</strong></span>
+          }
+        </div>
+      }
+    </app-panel>
+  </aside>
+</section>
+
+<app-confirm-dialog
+  [isOpen]="confirmOpen()"
+  title="¿Borrar habito?"
+  [message]="confirmMessage()"
+  confirmLabel="Borrar"
+  cancelLabel="Cancelar"
+  [confirmLoading]="deleting()"
+  (confirm)="confirmRemove()"
+  (cancel)="cancelRemove()"
+></app-confirm-dialog>
+
+<app-drawer-sheet
+  [isOpen]="drawerOpen()"
+  [kicker]="editingHabit() ? 'Editar habito' : 'Nuevo habito'"
+  [title]="editingHabit() ? 'Editar habito' : 'Crear habito'"
+  description="Define una rutina que quieras mantener con constancia."
+  (close)="closeDrawer()"
+>
+  <form [formGroup]="habitForm" class="crud-form" (ngSubmit)="save()">
+    <label>
+      <span>Nombre</span>
+      <input type="text" formControlName="name" placeholder="Ej: beber agua" />
+    </label>
+
+    <label>
+      <span>Descripcion</span>
+      <textarea rows="3" formControlName="description" placeholder="Detalles del habito..."></textarea>
+    </label>
+
+    <div class="form-grid">
+      <label>
+        <span>Frecuencia</span>
+        <select formControlName="frequency">
+          <option value="DIARIO">Diario</option>
+          <option value="SEMANAL">Semanal</option>
+        </select>
+      </label>
+      <label>
+        <span>Veces por periodo</span>
+        <input type="number" formControlName="targetCount" min="1" max="100" />
+      </label>
+    </div>
+
+    <div class="form-grid">
+      <label>
+        <span>Area</span>
+        <select formControlName="areaId">
+          <option value="">Sin area</option>
+          @for (area of areas(); track area.id) {
+            <option [value]="area.id">{{ area.name }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        <span>Meta relacionada</span>
+        <select formControlName="goalId">
+          <option value="">Sin meta</option>
+          @for (goal of goals(); track goal.id) {
+            <option [value]="goal.id">{{ goal.title }}</option>
+          }
+        </select>
+      </label>
+    </div>
+  </form>
+
+  <ng-container footer>
+    <app-button variant="ghost" (onClick)="closeDrawer()">Cancelar</app-button>
+    <app-button type="submit" [loading]="saving()" (onClick)="save()">Guardar habito</app-button>
+  </ng-container>
+</app-drawer-sheet>

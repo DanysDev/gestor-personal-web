@@ -1,0 +1,202 @@
+<app-topbar eyebrow="Captura sin friccion" title="Inbox">
+  <app-button headerAction (onClick)="focusCapture()">Nueva captura</app-button>
+</app-topbar>
+
+<section class="inbox-composer" aria-label="Captura rapida de inbox">
+  <label for="capture" class="composer-label">Que quieres guardar?</label>
+  <div class="composer-row">
+    <textarea
+      #captureInput
+      id="capture"
+      rows="3"
+      placeholder="Ej: pagar factura de internet, idea para rutina de manana, gasto de supermercado..."
+      [formControl]="captureForm.controls.content"
+      (keydown.meta.enter)="capture()"
+      (keydown.ctrl.enter)="capture()"
+    ></textarea>
+    <div class="composer-actions">
+      <div class="type-grid" aria-label="Tipo de captura">
+        @for (opt of typeOptions; track opt.value) {
+          <button
+            type="button"
+            class="type-chip"
+            [class.active]="selectedType() === opt.value"
+            (click)="selectType(opt.value)"
+          >{{ opt.label }}</button>
+        }
+      </div>
+      <app-button variant="primary" [fullWidth]="true" [loading]="capturing()" (onClick)="capture()">
+        Guardar en inbox
+      </app-button>
+    </div>
+  </div>
+</section>
+
+<section class="inbox-layout">
+  <article class="panel span-2">
+    <app-panel
+      [padding]="true"
+      headerKicker="Pendiente de clasificar"
+      headerKickerVariant="ideas"
+      headerTitle="Elementos recientes"
+    >
+      <span class="panel-badge" headerAction>{{ pendingItems().length }} items</span>
+
+      @if (loading()) {
+        <div class="inbox-list">
+          <div class="sk-item-row">
+            <app-skeleton variant="rect" width="52px" height="22px" />
+            <div class="sk-item-body">
+              <app-skeleton variant="text" width="68%" height="14px" />
+              <app-skeleton variant="text" width="32px" height="10px" />
+            </div>
+          </div>
+          <div class="sk-item-row">
+            <app-skeleton variant="rect" width="60px" height="22px" />
+            <div class="sk-item-body">
+              <app-skeleton variant="text" width="52%" height="14px" />
+              <app-skeleton variant="text" width="32px" height="10px" />
+            </div>
+          </div>
+          <div class="sk-item-row">
+            <app-skeleton variant="rect" width="52px" height="22px" />
+            <div class="sk-item-body">
+              <app-skeleton variant="text" width="44%" height="14px" />
+              <app-skeleton variant="text" width="36px" height="10px" />
+            </div>
+          </div>
+          <div class="sk-item-row">
+            <app-skeleton variant="rect" width="60px" height="22px" />
+            <div class="sk-item-body">
+              <app-skeleton variant="text" width="58%" height="14px" />
+              <app-skeleton variant="text" width="36px" height="10px" />
+            </div>
+          </div>
+        </div>
+      } @else if (loadError()) {
+        <app-error-state (retry)="load()" />
+      } @else if (items().length === 0) {
+        <app-empty-state
+          title="Inbox vacio"
+          description="Captura algo arriba para empezar a organizar tus ideas."
+        />
+      } @else {
+        <div class="inbox-list">
+          @for (item of items(); track item.id) {
+            <app-inbox-item-row
+              [item]="item"
+              (edit)="openEditDrawer($event)"
+              (convert)="openConvertDrawer($event)"
+              (archive)="archive($event)"
+            />
+          }
+        </div>
+      }
+    </app-panel>
+  </article>
+
+  <aside class="inbox-side">
+    <app-panel headerKicker="Atajos" headerKickerVariant="productivity" headerTitle="Clasificacion rapida">
+      <div class="shortcut-list">
+        <button type="button" (click)="selectType('TASK')">Tarea para hoy</button>
+        <button type="button" (click)="selectType('IDEA')">Idea accionable</button>
+        <button type="button" (click)="selectType('EXPENSE')">Gasto del mes</button>
+        <button type="button" (click)="selectType('NOTE')">Nota rapida</button>
+      </div>
+    </app-panel>
+
+    <app-panel headerKicker="Resumen" headerKickerVariant="reviews" headerTitle="Estado del inbox">
+      <app-mini-stats [stats]="stats()" />
+    </app-panel>
+  </aside>
+</section>
+
+<app-confirm-dialog
+  [isOpen]="confirmOpen()"
+  title="¿Borrar item?"
+  [message]="convertMessage()"
+  confirmLabel="Borrar"
+  cancelLabel="Cancelar"
+  [confirmLoading]="deleting()"
+  (confirm)="confirmRemove()"
+  (cancel)="cancelRemove()"
+></app-confirm-dialog>
+
+<app-drawer-sheet
+  [isOpen]="editDrawerOpen()"
+  kicker="Editar captura"
+  title="Editar item"
+  description="Corrige el contenido o cambia el tipo sugerido."
+  (close)="closeEditDrawer()"
+>
+  <form [formGroup]="editForm" class="crud-form" (ngSubmit)="saveEdit()">
+    <label>
+      <span>Contenido</span>
+      <textarea rows="3" formControlName="content" placeholder="Que quieres guardar?"></textarea>
+    </label>
+
+    <label>
+      <span>Tipo sugerido</span>
+      <select formControlName="suggestedType">
+        @for (opt of typeOptions; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+    </label>
+  </form>
+
+  <ng-container footer>
+    <app-button variant="ghost" (onClick)="closeEditDrawer()">Cancelar</app-button>
+    <app-button type="submit" [loading]="saving()" (onClick)="saveEdit()">Guardar cambios</app-button>
+  </ng-container>
+</app-drawer-sheet>
+
+<app-drawer-sheet
+  [isOpen]="convertDrawerOpen()"
+  kicker="Convertir en tarea"
+  [title]="convertingItem()?.content ?? 'Crear tarea'"
+  description="El item original quedara marcado como convertido."
+  (close)="closeConvertDrawer()"
+>
+  <form [formGroup]="convertForm" class="crud-form" (ngSubmit)="convertToTask()">
+    <section class="form-note">
+      <strong>Origen inbox</strong>
+      <p>{{ convertingItem()?.content }}</p>
+    </section>
+
+    <label>
+      <span>Titulo</span>
+      <input type="text" formControlName="title" placeholder="Titulo de la tarea" />
+    </label>
+
+    <label>
+      <span>Descripcion</span>
+      <textarea rows="4" formControlName="description" placeholder="Agrega contexto antes de crear la tarea..."></textarea>
+    </label>
+
+    <div class="form-grid">
+      <label>
+        <span>Fecha</span>
+        <input type="date" formControlName="dueDate" />
+      </label>
+      <label>
+        <span>Prioridad</span>
+        <select formControlName="priority">
+          <option value="ALTA">Alta</option>
+          <option value="MEDIA">Media</option>
+          <option value="BAJA">Baja</option>
+        </select>
+      </label>
+    </div>
+
+    <label>
+      <span>Etiquetas</span>
+      <input type="text" formControlName="tags" placeholder="frontend, bug, cliente, backend..." />
+    </label>
+  </form>
+
+  <ng-container footer>
+    <app-button variant="ghost" (onClick)="closeConvertDrawer()">Cancelar</app-button>
+    <app-button type="submit" [loading]="converting()" (onClick)="convertToTask()">Crear tarea y vincular</app-button>
+  </ng-container>
+</app-drawer-sheet>

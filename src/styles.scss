@@ -1,0 +1,136 @@
+// =============================================================================
+// Angular Material theme (disponible para componentes complejos)
+// =============================================================================
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+// =============================================================================
+// Tailwind CSS
+// =============================================================================
+@import 'tailwindcss';
+
+// =============================================================================
+// Tokens - Calm Productivity Dashboard (doc 08-ux-ui-direccion-diseno)
+// =============================================================================
+@theme {
+  // Base
+  --color-bg-app: #f7f5f0;
+  --color-bg-surface: #ffffff;
+  --color-bg-surface-muted: #efebe3;
+  --color-border-default: #ddd8ce;
+  --color-text-primary: #1f2933;
+  --color-text-secondary: #667085;
+  --color-text-muted: #6b7280;
+  --color-text-inverse: #ffffff;
+
+  // Acentos funcionales (fondo/borde)
+  --color-accent-productivity: #0f766e;
+  --color-accent-goals: #4f46e5;
+  --color-accent-habits: #16a34a;
+  --color-accent-finance: #d97706;
+  --color-accent-ideas: #e11d48;
+  --color-accent-reviews: #7c3aed;
+  --color-accent-danger: #dc2626;
+
+  // Pares acento/texto (contrast AA sobre blanco)
+  --color-accent-habits-text: #15803d;
+  --color-accent-finance-text: #b45309;
+
+  // Estados semanticos
+  --color-state-success: #16a34a;
+  --color-state-warning: #d97706;
+  --color-state-info: #0f766e;
+  --color-state-danger: #dc2626;
+
+  // Tipografia
+  --font-sans: 'Inter', 'Geist Sans', 'IBM Plex Sans', system-ui, sans-serif;
+
+  // Escala tipografica
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+
+  // Line heights
+  --line-tight: 1.2;
+  --line-normal: 1.5;
+  --line-relaxed: 1.7;
+
+  // Espaciado
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+
+  // Radios
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  // Sombras
+  --shadow-soft: 0 1px 3px rgba(31, 41, 51, 0.06);
+  --shadow-focus: 0 0 0 3px rgba(15, 118, 110, 0.25);
+
+  // Layout
+  --layout-sidebar: 280px;
+  --layout-side-rail: 320px;
+  --width-form: 720px;
+  --width-prose: 760px;
+}
+
+// =============================================================================
+// Base
+// =============================================================================
+html {
+  min-width: 320px;
+  background: var(--color-bg-app);
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  height: 100%;
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--line-normal);
+  background: var(--color-bg-app);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+// Focus visible global para accesibilidad (doc 12 §5)
+:focus-visible {
+  outline: 2px solid var(--color-accent-productivity);
+  outline-offset: 2px;
+}
+
+// Numeros financieros alineados (doc 12 §11.6)
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

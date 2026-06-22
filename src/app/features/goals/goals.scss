@@ -1,0 +1,320 @@
+.goals-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-6);
+  padding: var(--spacing-6);
+  margin-bottom: var(--spacing-6);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+}
+
+.goals-hero h2 {
+  margin: var(--spacing-1) 0 var(--spacing-2);
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.goals-hero .muted {
+  margin: 0;
+  max-width: 480px;
+}
+
+.hero-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--spacing-2);
+  flex-shrink: 0;
+}
+
+.hero-progress strong {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--color-accent-goals);
+}
+
+.hero-progress small {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.progress {
+  width: 200px;
+  height: 8px;
+  background: var(--color-bg-surface-muted);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent-goals);
+  border-radius: var(--radius-full);
+  transition: width 0.3s ease;
+}
+
+.goals-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: var(--spacing-6);
+  align-items: start;
+}
+
+.goals-layout .span-2 {
+  min-width: 0;
+}
+
+.goals-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.panel-badge {
+  display: inline-flex;
+  padding: var(--spacing-1) var(--spacing-3);
+  background: var(--color-bg-surface-muted);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.goal-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.goal-card {
+  padding: var(--spacing-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+}
+
+.goal-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-3);
+}
+
+.goal-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.goal-title strong {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.area-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.goal-card-head small {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.status-badge {
+  display: inline-flex;
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-accent-goals);
+  background: rgba(79, 70, 229, 0.1);
+  white-space: nowrap;
+}
+
+.goal-card .progress {
+  width: 100%;
+  margin-bottom: var(--spacing-3);
+}
+
+.milestone-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-3);
+}
+
+.milestone-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.milestone-item input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--color-accent-goals);
+}
+
+.milestone-item.done span {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+}
+
+.goal-card-actions {
+  display: flex;
+  gap: var(--spacing-2);
+}
+
+.area-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.area-list span {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.area-list strong {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.completed-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.completed-item {
+  font-size: var(--text-sm);
+  color: var(--color-accent-habits-text);
+  font-weight: 500;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+// ─── Skeleton helpers ──────────────────────────────────────────────────────
+
+.sk-hero-kicker { margin-bottom: var(--spacing-2); }
+.sk-hero-title  { margin: var(--spacing-1) 0 var(--spacing-2); }
+
+.sk-bar { margin-bottom: var(--spacing-3); }
+
+.sk-milestones-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-3);
+
+  app-skeleton { border-radius: var(--radius-md) !important; }
+}
+
+.section-kicker {
+  display: inline-flex;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.section-kicker.goals {
+  color: var(--color-accent-goals);
+}
+
+.crud-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.crud-form label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.crud-form label > span {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.crud-form input[type='text'],
+.crud-form input[type='date'],
+.crud-form textarea,
+.crud-form select {
+  padding: var(--spacing-2) var(--spacing-3);
+  min-height: 40px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  width: 100%;
+  font-family: inherit;
+}
+
+.crud-form textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.crud-form input:focus,
+.crud-form textarea:focus,
+.crud-form select:focus {
+  outline: none;
+  border-color: var(--color-accent-goals);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-4);
+}
+
+@media (max-width: 1023px) {
+  .goals-layout {
+    grid-template-columns: 1fr;
+  }
+  .goals-side {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+  .goals-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .hero-progress {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}

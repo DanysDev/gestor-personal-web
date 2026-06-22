@@ -1,0 +1,31 @@
+<aside class="sidebar" aria-label="Navegacion principal">
+  <div class="brand">
+    <div class="brand-mark">GP</div>
+    <div>
+      <p class="brand-title">Gestor personal</p>
+      <p class="brand-subtitle">Sistema diario</p>
+    </div>
+  </div>
+
+  <nav class="nav-list">
+    @for (item of navItems; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        class="nav-item"
+      >
+        {{ item.label }}
+      </a>
+    }
+  </nav>
+
+  @if (user(); as u) {
+    <div class="user-card" aria-label="Usuario logueado">
+      <div class="avatar">{{ (u.name ?? u.email)[0].toUpperCase() }}</div>
+      <div class="user-meta">
+        <strong>{{ u.name ?? 'Usuario' }}</strong>
+        <span>Sesion activa</span>
+      </div>
+    </div>
+  }
+</aside>

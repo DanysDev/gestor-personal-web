@@ -1,0 +1,176 @@
+<app-topbar eyebrow="Ejecucion diaria" title="Tareas">
+  <app-button headerAction (onClick)="openCreateDrawer()">Nueva tarea</app-button>
+</app-topbar>
+
+<app-task-toolbar [filters]="filters()" (change)="updateFilters($event)" />
+
+<section class="tasks-layout">
+  <article class="panel span-2">
+    <app-panel
+      [padding]="true"
+      headerKicker="Lista priorizada"
+      headerKickerVariant="productivity"
+      [headerTitle]="filters().view"
+    >
+      <span class="panel-badge" headerAction>{{ filtered().length }} tareas</span>
+
+      @if (loading()) {
+        <div class="task-board">
+          <div class="sk-task-row">
+            <app-skeleton variant="rect" width="18px" height="18px" />
+            <div class="sk-task-body">
+              <app-skeleton variant="text" width="62%" height="14px" />
+              <app-skeleton variant="text" width="38%" height="11px" />
+            </div>
+            <div class="sk-task-badges">
+              <app-skeleton variant="rect" width="72px" height="20px" />
+              <app-skeleton variant="rect" width="44px" height="20px" />
+            </div>
+          </div>
+          <div class="sk-task-row">
+            <app-skeleton variant="rect" width="18px" height="18px" />
+            <div class="sk-task-body">
+              <app-skeleton variant="text" width="48%" height="14px" />
+              <app-skeleton variant="text" width="32%" height="11px" />
+            </div>
+            <div class="sk-task-badges">
+              <app-skeleton variant="rect" width="72px" height="20px" />
+              <app-skeleton variant="rect" width="44px" height="20px" />
+            </div>
+          </div>
+          <div class="sk-task-row">
+            <app-skeleton variant="rect" width="18px" height="18px" />
+            <div class="sk-task-body">
+              <app-skeleton variant="text" width="55%" height="14px" />
+              <app-skeleton variant="text" width="30%" height="11px" />
+            </div>
+            <div class="sk-task-badges">
+              <app-skeleton variant="rect" width="72px" height="20px" />
+              <app-skeleton variant="rect" width="52px" height="20px" />
+            </div>
+          </div>
+          <div class="sk-task-row">
+            <app-skeleton variant="rect" width="18px" height="18px" />
+            <div class="sk-task-body">
+              <app-skeleton variant="text" width="70%" height="14px" />
+              <app-skeleton variant="text" width="42%" height="11px" />
+            </div>
+            <div class="sk-task-badges">
+              <app-skeleton variant="rect" width="72px" height="20px" />
+              <app-skeleton variant="rect" width="44px" height="20px" />
+            </div>
+          </div>
+          <div class="sk-task-row">
+            <app-skeleton variant="rect" width="18px" height="18px" />
+            <div class="sk-task-body">
+              <app-skeleton variant="text" width="58%" height="14px" />
+              <app-skeleton variant="text" width="35%" height="11px" />
+            </div>
+            <div class="sk-task-badges">
+              <app-skeleton variant="rect" width="72px" height="20px" />
+              <app-skeleton variant="rect" width="52px" height="20px" />
+            </div>
+          </div>
+        </div>
+      } @else if (loadError()) {
+        <app-error-state (retry)="load()" />
+      } @else if (filtered().length === 0) {
+        <app-empty-state
+          title="No hay tareas para esta vista"
+          description="Crea una nueva tarea o cambia los filtros."
+        />
+      } @else {
+        <div class="task-board">
+          @for (task of sortedTasks(); track task.id) {
+            <app-task-row
+              [task]="task"
+              (complete)="complete($event)"
+              (edit)="openEditDrawer($event)"
+              (remove)="askRemove($event)"
+            />
+          }
+        </div>
+      }
+    </app-panel>
+  </article>
+
+  <aside class="tasks-side">
+    <app-panel headerKicker="Foco del dia" headerKickerVariant="goals" headerTitle="3 prioridades">
+      @if (focusTasks().length === 0) {
+        <p class="muted">Aun no hay tareas priorizadas.</p>
+      } @else {
+        <ol class="focus-list">
+          @for (title of focusTasks(); track $index) {
+            <li>{{ title }}</li>
+          }
+        </ol>
+      }
+    </app-panel>
+
+    <app-panel headerKicker="Resumen" headerKickerVariant="productivity" headerTitle="Estado">
+      <app-mini-stats [stats]="stats()" />
+    </app-panel>
+
+    <app-panel headerKicker="Siguiente revision" headerKickerVariant="reviews" headerTitle="Al cerrar el dia">
+      <p class="muted">
+        Revisa que quedo pendiente y decide si se mueve, se elimina o se convierte en meta.
+      </p>
+    </app-panel>
+  </aside>
+</section>
+
+<app-confirm-dialog
+  [isOpen]="confirmOpen()"
+  title="¿Borrar tarea?"
+  [message]="confirmMessage()"
+  confirmLabel="Borrar"
+  cancelLabel="Cancelar"
+  [confirmLoading]="deleting()"
+  (confirm)="confirmRemove()"
+  (cancel)="cancelRemove()"
+></app-confirm-dialog>
+
+<app-drawer-sheet
+  [isOpen]="drawerOpen()"
+  [kicker]="drawerKicker()"
+  [title]="drawerTitle()"
+  description="Convierte una intencion en un siguiente paso claro."
+  (close)="closeDrawer()"
+>
+  <form [formGroup]="taskForm" class="crud-form" (ngSubmit)="save()">
+    <label>
+      <span>Titulo</span>
+      <input type="text" formControlName="title" placeholder="Ej: revisar presupuesto mensual" />
+    </label>
+
+    <label>
+      <span>Descripcion</span>
+      <textarea rows="4" formControlName="description" placeholder="Detalles utiles para ejecutar esta tarea..."></textarea>
+    </label>
+
+    <div class="form-grid">
+      <label>
+        <span>Fecha</span>
+        <input type="date" formControlName="dueDate" />
+      </label>
+      <label>
+        <span>Prioridad</span>
+        <select formControlName="priority">
+          <option value="ALTA">Alta</option>
+          <option value="MEDIA">Media</option>
+          <option value="BAJA">Baja</option>
+        </select>
+      </label>
+    </div>
+
+    <label>
+      <span>Etiquetas</span>
+      <input type="text" formControlName="tags" placeholder="frontend, bug, cliente, backend..." />
+    </label>
+  </form>
+
+  <ng-container footer>
+    <app-button variant="ghost" (onClick)="closeDrawer()">Cancelar</app-button>
+    <app-button type="submit" [loading]="saving()" (onClick)="save()">Guardar tarea</app-button>
+  </ng-container>
+</app-drawer-sheet>

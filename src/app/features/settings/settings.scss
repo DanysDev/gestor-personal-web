@@ -1,0 +1,213 @@
+.settings-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+// ─── Header ───────────────────────────────────────────────────────────────
+
+.page-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-primary, #1a1a2e);
+  margin: 0;
+}
+
+.page-subtitle {
+  font-size: 0.875rem;
+  color: var(--text-muted, #888);
+  margin: 0.25rem 0 2rem;
+}
+
+// ─── Grid ────────────────────────────────────────────────────────────────
+
+.settings-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+// ─── Card ────────────────────────────────────────────────────────────────
+
+.settings-card {
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border, #e5e5e5);
+  border-radius: 14px;
+  padding: 1.75rem 2rem;
+}
+
+.card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary, #1a1a2e);
+  margin: 0 0 1.25rem;
+}
+
+.card-desc {
+  font-size: 0.85rem;
+  color: var(--text-muted, #888);
+  margin: -0.75rem 0 1.25rem;
+}
+
+// ─── Avatar ──────────────────────────────────────────────────────────────
+
+.avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border, #f0f0f0);
+}
+
+.avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent, #6c63ff);
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.avatar-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.avatar-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary, #1a1a2e);
+}
+
+.avatar-email {
+  font-size: 0.82rem;
+  color: var(--text-muted, #888);
+}
+
+.avatar-since {
+  font-size: 0.75rem;
+  color: var(--text-muted, #aaa);
+}
+
+// ─── Form ────────────────────────────────────────────────────────────────
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.form-label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-secondary, #555);
+}
+
+.form-input {
+  padding: 0.6rem 0.875rem;
+  border: 1px solid var(--border, #e0e0e0);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: var(--text-primary, #1a1a2e);
+  background: var(--card-bg, #fff);
+  transition: border-color 0.15s;
+  width: 100%;
+  box-sizing: border-box;
+
+  &:focus {
+    outline: none;
+    border-color: var(--accent, #6c63ff);
+    box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+  }
+
+  &.readonly {
+    background: var(--surface, #f8f8f8);
+    color: var(--text-muted, #888);
+    cursor: not-allowed;
+  }
+
+  &.input-error {
+    border-color: #e74c3c;
+  }
+}
+
+.form-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted, #aaa);
+
+  &.error-hint { color: #e74c3c; }
+}
+
+.show-pwd-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary, #555);
+  cursor: pointer;
+  margin-bottom: 1rem;
+
+  input[type='checkbox'] { cursor: pointer; }
+}
+
+// ─── Feedback ────────────────────────────────────────────────────────────
+
+.feedback {
+  font-size: 0.82rem;
+  border-radius: 8px;
+  padding: 0.6rem 0.875rem;
+  margin: 0 0 1rem;
+
+  &.success {
+    background: #e8f5e9;
+    color: #2e7d32;
+  }
+
+  &.error {
+    background: #ffebee;
+    color: #c62828;
+  }
+}
+
+// ─── Actions ─────────────────────────────────────────────────────────────
+
+.card-actions {
+  margin-top: 0.5rem;
+}
+
+.btn-primary {
+  padding: 0.6rem 1.5rem;
+  background: var(--accent, #6c63ff);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  &:hover:not(:disabled) { opacity: 0.9; }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+// ─── Skeleton helpers ─────────────────────────────────────────────────────
+
+.sk-hd {
+  margin-bottom: 1.25rem;
+}
+
+.sk-desc {
+  margin: -0.5rem 0 1.25rem;
+}

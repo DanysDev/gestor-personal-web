@@ -1,0 +1,526 @@
+<app-topbar eyebrow="Control mensual" title="Finanzas">
+  <app-button headerAction (onClick)="openCreateDrawer()">Registrar movimiento</app-button>
+</app-topbar>
+
+<!-- Resumen del mes -->
+<section class="finance-summary">
+  @if (loading()) {
+    <div class="summary-card skeleton"></div>
+    <div class="summary-card skeleton"></div>
+    <div class="summary-card skeleton"></div>
+  } @else if (error()) {
+    <app-error-state (retry)="retryLoad()" />
+  } @else {
+    <article class="summary-card" [class.positive]="(summary()?.balance ?? 0) >= 0" [class.negative]="(summary()?.balance ?? 0) < 0">
+      <span class="summary-label">Balance mensual</span>
+      <strong class="summary-amount">{{ formatCurrency(summary()?.balance ?? 0) }}</strong>
+      <small class="summary-sub">Ingreso menos gasto</small>
+    </article>
+    <article class="summary-card">
+      <span class="summary-label">Ingresos</span>
+      <strong class="summary-amount income">{{ formatCurrency(summary()?.totalIncome ?? 0) }}</strong>
+      <small class="summary-sub">{{ countByType('INGRESO') }} registradas</small>
+    </article>
+    <article class="summary-card">
+      <span class="summary-label">Gastos</span>
+      <strong class="summary-amount expense">{{ formatCurrency(summary()?.totalExpenses ?? 0) }}</strong>
+      <small class="summary-sub">Este mes</small>
+    </article>
+  }
+</section>
+
+<section class="finance-layout">
+  <!-- Columna principal: transacciones -->
+  <article class="finance-main">
+    <app-panel
+      headerKicker="Movimientos"
+      headerKickerVariant="finance"
+      headerTitle="Ultimas transacciones"
+    >
+      <!-- Barra de filtros -->
+      <div class="filter-bar">
+        <div class="filter-chips">
+          <button class="filter-chip" [class.active]="filterType() === ''" (click)="setFilterType('')">Todos</button>
+          <button class="filter-chip filter-chip--expense" [class.active]="filterType() === 'GASTO'" (click)="setFilterType('GASTO')">Gastos</button>
+          <button class="filter-chip filter-chip--income" [class.active]="filterType() === 'INGRESO'" (click)="setFilterType('INGRESO')">Ingresos</button>
+        </div>
+        <div class="filter-month">
+          <input
+            type="month"
+            class="filter-month-input"
+            [value]="filterMonth()"
+            (change)="setFilterMonth($any($event.target).value)"
+          />
+          @if (filterMonth()) {
+            <button class="filter-clear" title="Ver todos los meses" (click)="setFilterMonth('')">×</button>
+          }
+        </div>
+      </div>
+
+      @if (txLoading()) {
+        <div class="transaction-list">
+          <div class="transaction-row">
+            <app-skeleton variant="rect" width="4px" height="36px" />
+            <div class="tx-body">
+              <app-skeleton variant="text" width="52%" height="13px" />
+              <app-skeleton variant="text" width="36%" height="11px" />
+            </div>
+            <div class="tx-right"><app-skeleton variant="text" width="72px" height="13px" /></div>
+          </div>
+          <div class="transaction-row">
+            <app-skeleton variant="rect" width="4px" height="36px" />
+            <div class="tx-body">
+              <app-skeleton variant="text" width="44%" height="13px" />
+              <app-skeleton variant="text" width="28%" height="11px" />
+            </div>
+            <div class="tx-right"><app-skeleton variant="text" width="60px" height="13px" /></div>
+          </div>
+          <div class="transaction-row">
+            <app-skeleton variant="rect" width="4px" height="36px" />
+            <div class="tx-body">
+              <app-skeleton variant="text" width="60%" height="13px" />
+              <app-skeleton variant="text" width="42%" height="11px" />
+            </div>
+            <div class="tx-right"><app-skeleton variant="text" width="84px" height="13px" /></div>
+          </div>
+          <div class="transaction-row">
+            <app-skeleton variant="rect" width="4px" height="36px" />
+            <div class="tx-body">
+              <app-skeleton variant="text" width="38%" height="13px" />
+              <app-skeleton variant="text" width="30%" height="11px" />
+            </div>
+            <div class="tx-right"><app-skeleton variant="text" width="68px" height="13px" /></div>
+          </div>
+          <div class="transaction-row">
+            <app-skeleton variant="rect" width="4px" height="36px" />
+            <div class="tx-body">
+              <app-skeleton variant="text" width="56%" height="13px" />
+              <app-skeleton variant="text" width="36%" height="11px" />
+            </div>
+            <div class="tx-right"><app-skeleton variant="text" width="76px" height="13px" /></div>
+          </div>
+        </div>
+      } @else if (txError()) {
+        <app-error-state (retry)="applyFilters()" />
+      } @else if (transactions().length === 0) {
+        <app-empty-state
+          title="Sin transacciones este mes"
+          description="Registra tu primer ingreso o gasto para empezar el seguimiento."
+        />
+      } @else {
+        <div class="transaction-list">
+          @for (tx of transactions(); track tx.id) {
+            <div class="transaction-row" [class.income]="tx.type === 'INGRESO'" [class.expense]="tx.type === 'GASTO'">
+              <div class="tx-indicator"></div>
+              <div class="tx-body">
+                <strong class="tx-desc">{{ tx.description }}</strong>
+                <small class="tx-meta">
+                  @if (tx.category) { {{ tx.category.name }} · }
+                  {{ formatDate(tx.date) }}
+                  @if (tx.account) { · {{ tx.account.name }} }
+                </small>
+              </div>
+              <div class="tx-right">
+                <span class="tx-amount">
+                  {{ tx.type === 'INGRESO' ? '+' : '-' }}{{ formatCurrency(tx.amount) }}
+                </span>
+                <div class="tx-actions">
+                  <button class="action-btn edit" (click)="openEditDrawer(tx)">Editar</button>
+                  <button class="action-btn danger" (click)="askRemove(tx)">Eliminar</button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </app-panel>
+  </article>
+
+  <!-- Columna lateral -->
+  <aside class="finance-side">
+    <!-- Registro rápido -->
+    <app-panel headerKicker="Registro rapido" headerKickerVariant="finance" headerTitle="Nuevo movimiento">
+      <form [formGroup]="quickForm" class="quick-form" (ngSubmit)="saveQuick()">
+        <label>
+          <span>Descripcion</span>
+          <input type="text" formControlName="description" placeholder="Ej: supermercado" />
+        </label>
+        <label>
+          <span>Importe (EUR)</span>
+          <input type="number" formControlName="amount" placeholder="0,00" min="0.01" step="0.01" />
+        </label>
+        <div class="type-grid">
+          <button
+            type="button"
+            class="type-chip"
+            [class.active]="quickForm.get('type')?.value === 'GASTO'"
+            (click)="setQuickType('GASTO')"
+          >Gasto</button>
+          <button
+            type="button"
+            class="type-chip"
+            [class.active]="quickForm.get('type')?.value === 'INGRESO'"
+            (click)="setQuickType('INGRESO')"
+          >Ingreso</button>
+        </div>
+        <app-button type="submit" [loading]="saving()" variant="primary">Guardar</app-button>
+      </form>
+    </app-panel>
+
+    <!-- Alertas presupuesto -->
+    @if (budgetAlerts().length > 0) {
+      <app-panel headerKicker="Atencion" headerKickerVariant="reviews" headerTitle="Presupuesto">
+        @for (alert of budgetAlerts(); track alert.categoryId) {
+          <p class="budget-alert">
+            <strong>{{ alert.categoryName }}</strong> va al
+            <strong>{{ alert.percentage }}%</strong> del presupuesto este mes.
+          </p>
+        }
+      </app-panel>
+    }
+
+    <!-- Stats rapidas -->
+    <app-panel headerKicker="Resumen" headerKickerVariant="productivity" headerTitle="Este mes">
+      <app-mini-stats [stats]="stats()" />
+    </app-panel>
+  </aside>
+</section>
+
+<!-- Sección inferior: presupuesto + cuentas -->
+<section class="finance-lower">
+  <!-- Presupuesto por categoría -->
+  <app-panel headerKicker="Presupuesto" headerKickerVariant="finance" headerTitle="Categorias">
+    <app-button headerAction variant="ghost" (onClick)="openCategoryDrawer()">+ Nueva</app-button>
+    @if (loading()) {
+      <div class="budget-list">
+        <div class="budget-item">
+          <div class="budget-header">
+            <app-skeleton variant="text" width="96px" height="13px" />
+            <app-skeleton variant="text" width="72px" height="11px" />
+          </div>
+          <app-skeleton variant="rect" width="100%" height="6px" />
+        </div>
+        <div class="budget-item">
+          <div class="budget-header">
+            <app-skeleton variant="text" width="80px" height="13px" />
+            <app-skeleton variant="text" width="64px" height="11px" />
+          </div>
+          <app-skeleton variant="rect" width="100%" height="6px" />
+        </div>
+        <div class="budget-item">
+          <app-skeleton variant="text" width="112px" height="13px" />
+        </div>
+      </div>
+    } @else if (allCategoriesWithSpending().length === 0) {
+      <app-empty-state
+        title="Sin categorias"
+        description="Crea una categoria con el boton + Nueva para empezar."
+      />
+    } @else {
+      <div class="budget-list">
+        @for (cat of allCategoriesWithSpending(); track cat.categoryId) {
+          <div class="budget-item">
+            <div class="budget-header">
+              <span class="budget-name">{{ cat.categoryName }}</span>
+              <div class="budget-header-right">
+                <small class="budget-amounts">
+                  {{ formatCurrency(cat.totalAmount) }}
+                  @if (cat.budget) { / {{ formatCurrency(cat.budget) }} }
+                </small>
+                <button
+                  class="remove-btn"
+                  type="button"
+                  title="Eliminar categoria"
+                  (click)="askDeleteCategory({ id: cat.categoryId!, name: cat.categoryName, budget: cat.budget, color: cat.color, transactionCount: cat.transactionCount })"
+                >×</button>
+              </div>
+            </div>
+            @if (cat.budget) {
+              <div class="progress-bar" [class.warning]="(cat.percentage ?? 0) >= 75" [class.danger]="(cat.percentage ?? 0) >= 100">
+                <span [style.width.%]="clamp(cat.percentage ?? 0, 100)"></span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </app-panel>
+
+  <!-- Cuentas -->
+  <app-panel headerKicker="Cuentas" headerKickerVariant="productivity" headerTitle="Disponibilidad">
+    <app-button headerAction variant="ghost" (onClick)="openAccountDrawer()">+ Nueva</app-button>
+    @if (loading()) {
+      <div class="account-list">
+        <div class="account-row">
+          <app-skeleton variant="text" width="88px" height="13px" />
+          <app-skeleton variant="text" width="64px" height="13px" />
+        </div>
+        <div class="account-row">
+          <app-skeleton variant="text" width="72px" height="13px" />
+          <app-skeleton variant="text" width="72px" height="13px" />
+        </div>
+      </div>
+    } @else if (accounts().length === 0) {
+      <app-empty-state
+        title="Sin cuentas registradas"
+        description="Crea una cuenta para asignarla a tus movimientos."
+      />
+    } @else {
+      <div class="account-list">
+        @for (acc of accounts(); track acc.id) {
+          <div class="account-row">
+            <span class="account-name">{{ acc.name }}</span>
+            <div class="account-right">
+              <strong class="account-balance">{{ formatCurrency(acc.effectiveBalance) }}</strong>
+              <button
+                class="remove-btn"
+                type="button"
+                title="Eliminar cuenta"
+                (click)="askDeleteAccount(acc)"
+              >×</button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </app-panel>
+</section>
+
+<!-- Confirm dialog: eliminar transaccion -->
+<app-confirm-dialog
+  [isOpen]="confirmOpen()"
+  title="¿Eliminar movimiento?"
+  [message]="confirmMessage()"
+  confirmLabel="Eliminar"
+  cancelLabel="Cancelar"
+  [confirmLoading]="deleting()"
+  (confirm)="confirmRemove()"
+  (cancel)="cancelRemove()"
+/>
+
+<!-- Confirm dialog: eliminar cuenta sin saldo -->
+<app-confirm-dialog
+  [isOpen]="accountConfirmOpen()"
+  title="¿Eliminar cuenta?"
+  [message]="'Vas a eliminar la cuenta &quot;' + (accountToDelete()?.name ?? '') + '&quot;. Esta accion no se puede deshacer.'"
+  confirmLabel="Eliminar"
+  cancelLabel="Cancelar"
+  [confirmLoading]="transferringAccount()"
+  (confirm)="confirmDeleteAccount()"
+  (cancel)="cancelDeleteAccount()"
+/>
+
+<!-- Confirm dialog: eliminar categoria sin movimientos -->
+<app-confirm-dialog
+  [isOpen]="categoryConfirmOpen()"
+  title="¿Eliminar categoria?"
+  [message]="'Vas a eliminar la categoria &quot;' + (categoryToDelete()?.name ?? '') + '&quot;. Esta accion no se puede deshacer.'"
+  confirmLabel="Eliminar"
+  cancelLabel="Cancelar"
+  [confirmLoading]="transferringCategory()"
+  (confirm)="confirmDeleteCategory()"
+  (cancel)="cancelDeleteCategory()"
+/>
+
+<!-- Modal: transferir saldo y eliminar cuenta -->
+@if (accountTransferOpen()) {
+  <div class="modal-backdrop" (click)="cancelDeleteAccount()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">Transferir saldo y eliminar</h3>
+      <p class="modal-desc">
+        La cuenta <strong>{{ accountToDelete()?.name }}</strong> tiene un saldo de
+        <strong>{{ formatCurrency(accountToDelete()?.effectiveBalance ?? 0) }}</strong>.
+        Elige una cuenta destino para transferir el saldo antes de eliminarla.
+      </p>
+      @if (otherAccounts().length === 0) {
+        <p class="modal-empty">No hay otras cuentas disponibles. Crea una cuenta destino primero.</p>
+      } @else {
+        <label class="modal-label">
+          <span>Cuenta destino</span>
+          <select class="modal-select" [value]="accountTransferTargetId()" (change)="accountTransferTargetId.set($any($event.target).value)">
+            <option value="">Selecciona una cuenta</option>
+            @for (acc of otherAccounts(); track acc.id) {
+              <option [value]="acc.id">{{ acc.name }} ({{ formatCurrency(acc.effectiveBalance) }})</option>
+            }
+          </select>
+        </label>
+      }
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn--cancel" type="button" (click)="cancelDeleteAccount()">Cancelar</button>
+        @if (otherAccounts().length > 0) {
+          <button
+            class="modal-btn modal-btn--danger"
+            type="button"
+            [disabled]="!accountTransferTargetId() || transferringAccount()"
+            (click)="transferAndDeleteAccount()"
+          >
+            {{ transferringAccount() ? 'Transfiriendo...' : 'Transferir y eliminar' }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal: reasignar movimientos y eliminar categoria -->
+@if (categoryTransferOpen()) {
+  <div class="modal-backdrop" (click)="cancelDeleteCategory()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">Reasignar movimientos y eliminar</h3>
+      <p class="modal-desc">
+        La categoria <strong>{{ categoryToDelete()?.name }}</strong> tiene
+        <strong>{{ categoryToDelete()?.transactionCount }}</strong> movimiento(s).
+        Elige una categoria destino para reasignarlos antes de eliminarla.
+      </p>
+      @if (otherCategories().length === 0) {
+        <p class="modal-empty">No hay otras categorias disponibles. Crea una categoria destino primero.</p>
+      } @else {
+        <label class="modal-label">
+          <span>Categoria destino</span>
+          <select class="modal-select" [value]="categoryTransferTargetId()" (change)="categoryTransferTargetId.set($any($event.target).value)">
+            <option value="">Selecciona una categoria</option>
+            @for (cat of otherCategories(); track cat.id) {
+              <option [value]="cat.id">{{ cat.name }}</option>
+            }
+          </select>
+        </label>
+      }
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn--cancel" type="button" (click)="cancelDeleteCategory()">Cancelar</button>
+        @if (otherCategories().length > 0) {
+          <button
+            class="modal-btn modal-btn--danger"
+            type="button"
+            [disabled]="!categoryTransferTargetId() || transferringCategory()"
+            (click)="transferAndDeleteCategory()"
+          >
+            {{ transferringCategory() ? 'Reasignando...' : 'Reasignar y eliminar' }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Drawer forma completa -->
+<app-drawer-sheet
+  [isOpen]="drawerOpen()"
+  [kicker]="drawerKicker()"
+  [title]="drawerTitle()"
+  description="Registra un ingreso o gasto con todos los detalles."
+  (close)="closeDrawer()"
+>
+  <form [formGroup]="txForm" class="crud-form" (ngSubmit)="save()">
+    <div class="type-grid">
+      <button
+        type="button"
+        class="type-chip"
+        [class.active]="txForm.get('type')?.value === 'GASTO'"
+        (click)="txForm.patchValue({ type: 'GASTO' })"
+      >Gasto</button>
+      <button
+        type="button"
+        class="type-chip"
+        [class.active]="txForm.get('type')?.value === 'INGRESO'"
+        (click)="txForm.patchValue({ type: 'INGRESO' })"
+      >Ingreso</button>
+    </div>
+
+    <label>
+      <span>Descripcion</span>
+      <input type="text" formControlName="description" placeholder="Ej: supermercado, nomina..." />
+    </label>
+
+    <div class="form-grid">
+      <label>
+        <span>Importe (EUR)</span>
+        <input type="number" formControlName="amount" min="0.01" step="0.01" />
+      </label>
+      <label>
+        <span>Fecha</span>
+        <input type="date" formControlName="date" />
+      </label>
+    </div>
+
+    <div class="form-grid">
+      <label>
+        <span>Categoria</span>
+        <select formControlName="categoryId">
+          <option value="">Sin categoria</option>
+          @for (cat of categories(); track cat.id) {
+            <option [value]="cat.id">{{ cat.name }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        <span>Cuenta</span>
+        <select formControlName="accountId">
+          <option value="">Sin cuenta</option>
+          @for (acc of accounts(); track acc.id) {
+            <option [value]="acc.id">{{ acc.name }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <label>
+      <span>Nota</span>
+      <textarea rows="2" formControlName="note" placeholder="Detalle adicional..."></textarea>
+    </label>
+  </form>
+
+  <ng-container footer>
+    <app-button variant="ghost" (onClick)="closeDrawer()">Cancelar</app-button>
+    <app-button type="submit" [loading]="saving()" (onClick)="save()">Guardar</app-button>
+  </ng-container>
+</app-drawer-sheet>
+
+<!-- Drawer: nueva cuenta -->
+<app-drawer-sheet
+  [isOpen]="accountDrawerOpen()"
+  kicker="Cuentas"
+  title="Nueva cuenta"
+  description="Registra una cuenta para asignarla a tus movimientos."
+  (close)="closeAccountDrawer()"
+>
+  <form [formGroup]="accountForm" class="crud-form" (ngSubmit)="saveAccount()">
+    <label>
+      <span>Nombre</span>
+      <input type="text" formControlName="name" placeholder="Ej: cuenta principal, ahorro, efectivo..." />
+    </label>
+    <label>
+      <span>Balance inicial (EUR)</span>
+      <input type="number" formControlName="balance" min="0" step="0.01" />
+    </label>
+  </form>
+
+  <ng-container footer>
+    <app-button variant="ghost" (onClick)="closeAccountDrawer()">Cancelar</app-button>
+    <app-button type="submit" [loading]="saving()" (onClick)="saveAccount()">Guardar cuenta</app-button>
+  </ng-container>
+</app-drawer-sheet>
+
+<!-- Drawer: nueva categoría -->
+<app-drawer-sheet
+  [isOpen]="categoryDrawerOpen()"
+  kicker="Categorias"
+  title="Nueva categoria"
+  description="Crea una categoria para clasificar tus gastos e ingresos."
+  (close)="closeCategoryDrawer()"
+>
+  <form [formGroup]="categoryForm" class="crud-form" (ngSubmit)="saveCategory()">
+    <label>
+      <span>Nombre</span>
+      <input type="text" formControlName="name" placeholder="Ej: alimentacion, transporte, ocio..." />
+    </label>
+    <label>
+      <span>Presupuesto mensual (EUR) — opcional</span>
+      <input type="number" formControlName="budget" min="0" step="0.01" placeholder="Dejar en blanco si no hay limite" />
+    </label>
+  </form>
+
+  <ng-container footer>
+    <app-button variant="ghost" (onClick)="closeCategoryDrawer()">Cancelar</app-button>
+    <app-button type="submit" [loading]="saving()" (onClick)="saveCategory()">Guardar categoria</app-button>
+  </ng-container>
+</app-drawer-sheet>

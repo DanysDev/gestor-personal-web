@@ -1,0 +1,267 @@
+<app-topbar eyebrow="Direccion y avance" title="Metas">
+  <app-button headerAction (onClick)="openCreateDrawer()">Nueva meta</app-button>
+</app-topbar>
+
+@if (loading()) {
+  <section class="goals-hero">
+    <div>
+      <div class="sk-hero-kicker"><app-skeleton variant="text" width="88px" height="10px" /></div>
+      <div class="sk-hero-title"><app-skeleton variant="text" width="220px" height="24px" /></div>
+      <app-skeleton variant="text" width="320px" height="13px" />
+    </div>
+    <div class="hero-progress">
+      <app-skeleton variant="text" width="56px" height="28px" />
+      <app-skeleton variant="rect" width="200px" height="8px" />
+      <app-skeleton variant="text" width="144px" height="10px" />
+    </div>
+  </section>
+} @else if (primaryGoal(); as primary) {
+  <section class="goals-hero">
+    <div>
+      <p class="section-kicker goals">Meta principal</p>
+      <h2>{{ primary.title }}</h2>
+      <p class="muted">{{ primary.description ?? 'Sin descripcion' }}</p>
+    </div>
+    <div class="hero-progress">
+      <strong>{{ primary.progress }} %</strong>
+      <div class="progress"><span [style.width.%]="primary.progress"></span></div>
+      <small>{{ primaryMilestonesCompleted() }} de {{ primaryMilestonesTotal() }} hitos completados</small>
+    </div>
+  </section>
+}
+
+<section class="goals-layout">
+  <article class="panel span-2">
+    <app-panel
+      [padding]="true"
+      headerKicker="Activas"
+      headerKickerVariant="goals"
+      headerTitle="Metas en progreso"
+    >
+      <span class="panel-badge" headerAction>{{ activeGoals().length }} activas</span>
+
+      @if (loading()) {
+        <div class="goal-cards">
+
+          <article class="goal-card">
+            <div class="goal-card-head">
+              <div>
+                <div class="goal-title">
+                  <app-skeleton variant="circle" width="10px" height="10px" />
+                  <app-skeleton variant="text" width="148px" height="14px" />
+                </div>
+                <app-skeleton variant="text" width="180px" height="11px" />
+              </div>
+              <app-skeleton variant="rect" width="80px" height="22px" />
+            </div>
+            <div class="sk-bar"><app-skeleton variant="rect" width="100%" height="8px" /></div>
+            <div class="goal-card-actions">
+              <app-skeleton variant="text" width="90px" height="24px" />
+              <app-skeleton variant="text" width="52px" height="24px" />
+              <app-skeleton variant="text" width="68px" height="24px" />
+            </div>
+          </article>
+
+          <article class="goal-card">
+            <div class="goal-card-head">
+              <div>
+                <div class="goal-title">
+                  <app-skeleton variant="circle" width="10px" height="10px" />
+                  <app-skeleton variant="text" width="136px" height="14px" />
+                </div>
+                <app-skeleton variant="text" width="168px" height="11px" />
+              </div>
+              <app-skeleton variant="rect" width="80px" height="22px" />
+            </div>
+            <div class="sk-bar"><app-skeleton variant="rect" width="100%" height="8px" /></div>
+            <div class="goal-card-actions">
+              <app-skeleton variant="text" width="90px" height="24px" />
+              <app-skeleton variant="text" width="52px" height="24px" />
+              <app-skeleton variant="text" width="68px" height="24px" />
+            </div>
+          </article>
+
+          <article class="goal-card">
+            <div class="goal-card-head">
+              <div>
+                <div class="goal-title">
+                  <app-skeleton variant="circle" width="10px" height="10px" />
+                  <app-skeleton variant="text" width="120px" height="14px" />
+                </div>
+                <app-skeleton variant="text" width="168px" height="11px" />
+              </div>
+              <app-skeleton variant="rect" width="80px" height="22px" />
+            </div>
+            <div class="sk-bar"><app-skeleton variant="rect" width="100%" height="8px" /></div>
+            <div class="sk-milestones-row">
+              <app-skeleton variant="rect" width="100px" height="22px" />
+              <app-skeleton variant="rect" width="172px" height="22px" />
+              <app-skeleton variant="rect" width="140px" height="22px" />
+            </div>
+            <div class="goal-card-actions">
+              <app-skeleton variant="text" width="90px" height="24px" />
+              <app-skeleton variant="text" width="52px" height="24px" />
+              <app-skeleton variant="text" width="68px" height="24px" />
+            </div>
+          </article>
+
+        </div>
+      } @else if (loadError()) {
+        <app-error-state (retry)="load()" />
+      } @else if (activeGoals().length === 0) {
+        <app-empty-state
+          title="No hay metas activas"
+          description="Crea una meta para dar direccion a tus tareas diarias."
+        />
+      } @else {
+        <div class="goal-cards">
+          @for (goal of activeGoals(); track goal.id) {
+            <article class="goal-card">
+              <div class="goal-card-head">
+                <div>
+                  <div class="goal-title">
+                    <span class="area-dot" [style.background]="goal.area?.color ?? 'var(--color-accent-goals)'"></span>
+                    <strong>{{ goal.title }}</strong>
+                  </div>
+                  <small>{{ goal.area?.name ?? 'Sin area' }} · Objetivo: {{ formatDate(goal.targetDate) }}</small>
+                </div>
+                <span class="status-badge">{{ statusLabel(goal.status) }}</span>
+              </div>
+
+              <div class="progress"><span [style.width.%]="goal.progress"></span></div>
+
+              @if (goal.milestones?.length) {
+                <div class="milestone-list">
+                  @for (ms of goal.milestones; track ms.id) {
+                    <label class="milestone-item" [class.done]="ms.status === 'COMPLETADO'">
+                      <input
+                        type="checkbox"
+                        [checked]="ms.status === 'COMPLETADO'"
+                        (change)="toggleMilestone(goal, ms)"
+                      />
+                      <span>{{ ms.title }}</span>
+                    </label>
+                  }
+                </div>
+              }
+
+              <div class="goal-card-actions">
+                <app-button size="sm" variant="ghost" (onClick)="openMilestoneDrawer(goal)">Agregar hito</app-button>
+                <app-button size="sm" variant="ghost" (onClick)="openEditDrawer(goal)">Editar</app-button>
+                <app-button size="sm" variant="ghost" (onClick)="askRemove(goal)">Eliminar</app-button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </app-panel>
+  </article>
+
+  <aside class="goals-side">
+    <app-panel headerKicker="Areas" headerKickerVariant="productivity" headerTitle="Distribucion">
+      @if (areaDistribution().length === 0) {
+        <p class="muted">Sin metas activas.</p>
+      } @else {
+        <div class="area-list">
+          @for (area of areaDistribution(); track area.name) {
+            <span>
+              <i class="area-dot" [style.background]="area.color ?? 'var(--color-text-secondary)'"></i>
+              {{ area.name }} <strong>{{ area.count }}</strong>
+            </span>
+          }
+        </div>
+      }
+    </app-panel>
+
+    <app-panel headerKicker="Resumen" headerKickerVariant="reviews" headerTitle="Estado">
+      <app-mini-stats [stats]="stats()" />
+    </app-panel>
+
+    @if (completedGoals().length > 0) {
+      <app-panel headerKicker="Completadas" headerKickerVariant="habits" headerTitle="Logros">
+        <div class="completed-list">
+          @for (goal of completedGoals(); track goal.id) {
+            <span class="completed-item">{{ goal.title }}</span>
+          }
+        </div>
+      </app-panel>
+    }
+  </aside>
+</section>
+
+<app-confirm-dialog
+  [isOpen]="confirmOpen()"
+  title="¿Borrar meta?"
+  [message]="confirmMessage()"
+  confirmLabel="Borrar"
+  cancelLabel="Cancelar"
+  [confirmLoading]="deleting()"
+  (confirm)="confirmRemove()"
+  (cancel)="cancelRemove()"
+></app-confirm-dialog>
+
+<app-drawer-sheet
+  [isOpen]="drawerOpen()"
+  [kicker]="editingGoal() ? 'Editar meta' : 'Nueva meta'"
+  [title]="editingGoal() ? 'Editar accion' : 'Crear meta'"
+  description="Define una direccion clara para tu sistema personal."
+  (close)="closeDrawer()"
+>
+  <form [formGroup]="goalForm" class="crud-form" (ngSubmit)="save()">
+    <label>
+      <span>Titulo</span>
+      <input type="text" formControlName="title" placeholder="Ej: mejorar salud y energia" />
+    </label>
+
+    <label>
+      <span>Descripcion</span>
+      <textarea rows="4" formControlName="description" placeholder="Que significa lograr esta meta?"></textarea>
+    </label>
+
+    <div class="form-grid">
+      <label>
+        <span>Fecha objetivo</span>
+        <input type="date" formControlName="targetDate" />
+      </label>
+      <label>
+        <span>Area</span>
+        <select formControlName="areaId">
+          <option value="">Sin area</option>
+          @for (area of areas(); track area.id) {
+            <option [value]="area.id">{{ area.name }}</option>
+          }
+        </select>
+      </label>
+    </div>
+  </form>
+
+  <ng-container footer>
+    <app-button variant="ghost" (onClick)="closeDrawer()">Cancelar</app-button>
+    <app-button type="submit" [loading]="saving()" (onClick)="save()">Guardar meta</app-button>
+  </ng-container>
+</app-drawer-sheet>
+
+<app-drawer-sheet
+  [isOpen]="milestoneDrawerOpen()"
+  kicker="Nuevo hito"
+  [title]="milestoneGoal()?.title ?? 'Agregar hito'"
+  description="Define un paso intermedio para avanzar en esta meta."
+  (close)="closeMilestoneDrawer()"
+>
+  <form [formGroup]="milestoneForm" class="crud-form" (ngSubmit)="saveMilestone()">
+    <label>
+      <span>Titulo del hito</span>
+      <input type="text" formControlName="title" placeholder="Ej: Documentacion base" />
+    </label>
+
+    <label>
+      <span>Fecha objetivo</span>
+      <input type="date" formControlName="targetDate" />
+    </label>
+  </form>
+
+  <ng-container footer>
+    <app-button variant="ghost" (onClick)="closeMilestoneDrawer()">Cancelar</app-button>
+    <app-button type="submit" [loading]="savingMilestone()" (onClick)="saveMilestone()">Agregar hito</app-button>
+  </ng-container>
+</app-drawer-sheet>

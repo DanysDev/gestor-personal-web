@@ -1,0 +1,489 @@
+<div class="reviews-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-top">
+      <h1 class="page-title">Revisión Semanal</h1>
+      <p class="page-subtitle">Mira lo que lograste, ajusta lo que sigue.</p>
+    </div>
+
+    <div class="week-nav">
+      <button class="nav-btn" (click)="prevWeek()" title="Semana anterior">&#8592;</button>
+      <span class="period-label">{{ periodLabel() }}</span>
+      <button
+        class="nav-btn"
+        (click)="nextWeek()"
+        [disabled]="!canGoForward()"
+        title="Semana siguiente"
+      >&#8594;</button>
+    </div>
+  </div>
+
+  <!-- Loading skeleton -->
+  @if (loading()) {
+
+    <!-- Summary row skeleton -->
+    <div class="summary-row">
+      <div class="stat-card">
+        <app-skeleton variant="text" width="18px" height="12px" />
+        <div class="stat-body">
+          <app-skeleton variant="text" width="40px" height="28px" />
+          <app-skeleton variant="text" width="88%" height="11px" />
+        </div>
+        <app-skeleton variant="text" width="55%" height="10px" />
+      </div>
+      <div class="stat-card">
+        <app-skeleton variant="text" width="18px" height="12px" />
+        <div class="stat-body">
+          <app-skeleton variant="text" width="56px" height="28px" />
+          <app-skeleton variant="text" width="88%" height="11px" />
+        </div>
+        <app-skeleton variant="text" width="62%" height="10px" />
+      </div>
+      <div class="stat-card">
+        <app-skeleton variant="text" width="18px" height="12px" />
+        <div class="stat-body">
+          <app-skeleton variant="text" width="72px" height="28px" />
+          <app-skeleton variant="text" width="80%" height="11px" />
+        </div>
+        <app-skeleton variant="text" width="70%" height="10px" />
+      </div>
+      <div class="stat-card">
+        <app-skeleton variant="text" width="18px" height="12px" />
+        <div class="stat-body">
+          <app-skeleton variant="text" width="32px" height="28px" />
+          <app-skeleton variant="text" width="75%" height="11px" />
+        </div>
+        <app-skeleton variant="text" width="50%" height="10px" />
+      </div>
+    </div>
+
+    <!-- Content grid skeleton -->
+    <div class="content-grid">
+
+      <!-- Left column -->
+      <div class="left-col">
+
+        <!-- Tareas skeleton -->
+        <section class="review-section">
+          <div class="sk-section-hd">
+            <app-skeleton variant="rect" width="22px" height="22px" />
+            <app-skeleton variant="text" width="64px" height="16px" />
+          </div>
+          <div class="sk-rows">
+            <div class="sk-task-r">
+              <app-skeleton variant="circle" width="14px" height="14px" />
+              <app-skeleton variant="text" width="62%" height="13px" />
+            </div>
+            <div class="sk-task-r">
+              <app-skeleton variant="circle" width="14px" height="14px" />
+              <app-skeleton variant="text" width="44%" height="13px" />
+            </div>
+            <div class="sk-task-r">
+              <app-skeleton variant="circle" width="14px" height="14px" />
+              <app-skeleton variant="text" width="55%" height="13px" />
+            </div>
+          </div>
+          <app-skeleton variant="text" width="36%" height="11px" />
+        </section>
+
+        <!-- Hábitos skeleton -->
+        <section class="review-section">
+          <div class="sk-section-hd">
+            <app-skeleton variant="rect" width="22px" height="22px" />
+            <app-skeleton variant="text" width="72px" height="16px" />
+          </div>
+          <div class="sk-habit-block">
+            <div class="sk-habit-r">
+              <div class="sk-habit-info">
+                <app-skeleton variant="text" width="55%" height="13px" />
+                <app-skeleton variant="text" width="28px" height="11px" />
+              </div>
+              <app-skeleton variant="rect" width="100%" height="6px" />
+            </div>
+            <div class="sk-habit-r">
+              <div class="sk-habit-info">
+                <app-skeleton variant="text" width="40%" height="13px" />
+                <app-skeleton variant="text" width="28px" height="11px" />
+              </div>
+              <app-skeleton variant="rect" width="100%" height="6px" />
+            </div>
+            <div class="sk-habit-r">
+              <div class="sk-habit-info">
+                <app-skeleton variant="text" width="48%" height="13px" />
+                <app-skeleton variant="text" width="28px" height="11px" />
+              </div>
+              <app-skeleton variant="rect" width="100%" height="6px" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Finanzas skeleton -->
+        <section class="review-section">
+          <div class="sk-section-hd">
+            <app-skeleton variant="rect" width="22px" height="22px" />
+            <app-skeleton variant="text" width="80px" height="16px" />
+          </div>
+          <div class="sk-finance-r">
+            <app-skeleton variant="rect" width="100%" height="64px" />
+            <app-skeleton variant="rect" width="100%" height="64px" />
+            <app-skeleton variant="rect" width="100%" height="64px" />
+          </div>
+          <app-skeleton variant="text" width="52%" height="11px" />
+          <div class="sk-cat-block">
+            <div class="sk-cat-r">
+              <app-skeleton variant="text" width="78%" height="12px" />
+              <app-skeleton variant="rect" width="100%" height="4px" />
+            </div>
+            <div class="sk-cat-r">
+              <app-skeleton variant="text" width="62%" height="12px" />
+              <app-skeleton variant="rect" width="100%" height="4px" />
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right column -->
+      <div class="right-col">
+
+        <!-- Metas skeleton -->
+        <section class="review-section">
+          <div class="sk-section-hd">
+            <app-skeleton variant="rect" width="22px" height="22px" />
+            <app-skeleton variant="text" width="56px" height="16px" />
+          </div>
+          <div class="sk-goals-block">
+            <div class="sk-goal-r">
+              <div class="sk-goal-hd">
+                <app-skeleton variant="text" width="65%" height="13px" />
+                <app-skeleton variant="text" width="28px" height="11px" />
+              </div>
+              <app-skeleton variant="rect" width="100%" height="6px" />
+            </div>
+            <div class="sk-goal-r">
+              <div class="sk-goal-hd">
+                <app-skeleton variant="text" width="50%" height="13px" />
+                <app-skeleton variant="text" width="28px" height="11px" />
+              </div>
+              <app-skeleton variant="rect" width="100%" height="6px" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Inbox & Ideas skeleton -->
+        <section class="review-section">
+          <div class="sk-section-hd">
+            <app-skeleton variant="rect" width="22px" height="22px" />
+            <app-skeleton variant="text" width="104px" height="16px" />
+          </div>
+          <div class="sk-inbox-r">
+            <app-skeleton variant="rect" width="100%" height="64px" />
+            <app-skeleton variant="rect" width="100%" height="64px" />
+            <app-skeleton variant="rect" width="100%" height="64px" />
+          </div>
+        </section>
+
+        <!-- Reflexión skeleton -->
+        <section class="review-section">
+          <div class="sk-section-hd">
+            <app-skeleton variant="rect" width="22px" height="22px" />
+            <app-skeleton variant="text" width="84px" height="16px" />
+          </div>
+          <div class="sk-prompts">
+            <app-skeleton variant="text" width="88%" height="12px" />
+            <app-skeleton variant="text" width="76%" height="12px" />
+            <app-skeleton variant="text" width="82%" height="12px" />
+            <app-skeleton variant="text" width="70%" height="12px" />
+          </div>
+        </section>
+
+      </div>
+    </div>
+  }
+
+  @if (!loading() && review(); as r) {
+
+    <!-- Summary cards -->
+    <div class="summary-row">
+      <div class="stat-card tasks-card">
+        <span class="stat-icon">✓</span>
+        <div class="stat-body">
+          <span class="stat-value">{{ r.tasks.completedCount }}</span>
+          <span class="stat-label">tareas completadas</span>
+        </div>
+        <div class="stat-sub">{{ r.tasks.pendingCount }} pendientes</div>
+      </div>
+
+      <div class="stat-card habits-card">
+        <span class="stat-icon">○</span>
+        <div class="stat-body">
+          <span class="stat-value {{ habitRateClass() }}">{{ r.habits.completionRate }}%</span>
+          <span class="stat-label">hábitos completados</span>
+        </div>
+        <div class="stat-sub">{{ r.habits.totalCompleted }}/{{ r.habits.totalExpected }} checks</div>
+      </div>
+
+      <div class="stat-card finance-card">
+        @if (r.finance.available) {
+          <span class="stat-icon">$</span>
+          <div class="stat-body">
+            <span class="stat-value" [class.negative]="r.finance.balance < 0">
+              {{ formatCurrency(r.finance.balance) }}
+            </span>
+            <span class="stat-label">balance semanal</span>
+          </div>
+          <div class="stat-sub">Gastos: {{ formatCurrency(r.finance.totalExpenses) }}</div>
+        } @else {
+          <span class="stat-icon">$</span>
+          <div class="stat-body">
+            <span class="stat-value muted">—</span>
+            <span class="stat-label">sin movimientos</span>
+          </div>
+        }
+      </div>
+
+      <div class="stat-card goals-card">
+        <span class="stat-icon">◎</span>
+        <div class="stat-body">
+          <span class="stat-value">{{ r.goals.activeCount }}</span>
+          <span class="stat-label">metas activas</span>
+        </div>
+        <div class="stat-sub">
+          {{ r.goals.milestonesCompletedThisWeek.length }} hitos completados
+        </div>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="content-grid">
+
+      <!-- Left column -->
+      <div class="left-col">
+
+        <!-- Tasks section -->
+        <section class="review-section">
+          <h2 class="section-title">
+            <span class="section-icon tasks">✓</span>
+            Tareas
+          </h2>
+
+          @if (r.tasks.completedCount === 0) {
+            <p class="empty-note">Ninguna tarea completada esta semana.</p>
+          } @else {
+            <ul class="task-list">
+              @for (task of r.tasks.completed; track task.id) {
+                <li class="task-item">
+                  <span class="task-check">✓</span>
+                  <span class="task-title">{{ task.title }}</span>
+                  @if (task.area) {
+                    <span
+                      class="task-area"
+                      [style.background]="task.area.color + '22'"
+                      [style.color]="task.area.color ?? '#888'"
+                    >{{ task.area.name }}</span>
+                  }
+                  <span class="task-priority {{ priorityClass(task.priority) }}">
+                    {{ task.priority }}
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+
+          <div class="section-meta">
+            <span>+{{ r.tasks.createdCount }} nuevas</span>
+            @if (r.tasks.postponedCount > 0) {
+              <span class="muted">· {{ r.tasks.postponedCount }} pospuestas</span>
+            }
+          </div>
+        </section>
+
+        <!-- Habits section -->
+        <section class="review-section">
+          <h2 class="section-title">
+            <span class="section-icon habits">○</span>
+            Hábitos
+            <span class="section-badge {{ habitRateClass() }}">{{ r.habits.completionRate }}%</span>
+          </h2>
+
+          @if (r.habits.byHabit.length === 0) {
+            <p class="empty-note">Sin hábitos activos.</p>
+          } @else {
+            <div class="habit-bars">
+              @for (habit of r.habits.byHabit; track habit.id) {
+                <div class="habit-row">
+                  <div class="habit-info">
+                    <span class="habit-name">{{ habit.name }}</span>
+                    <span class="habit-count">{{ habit.completedDays }}/{{ habit.expectedDays }}</span>
+                  </div>
+                  <div class="habit-bar-track">
+                    <div
+                      class="habit-bar-fill"
+                      [style.width]="barWidth(habit.completedDays, habit.expectedDays)"
+                      [class.full]="habit.rate >= 100"
+                      [class.good]="habit.rate >= 60 && habit.rate < 100"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </section>
+
+        <!-- Finance section -->
+        <section class="review-section">
+          <h2 class="section-title">
+            <span class="section-icon finance">$</span>
+            Finanzas
+          </h2>
+
+          @if (!r.finance.available) {
+            <p class="empty-note">Sin movimientos registrados esta semana.</p>
+          } @else {
+            <div class="finance-row">
+              <div class="finance-stat income">
+                <span class="fs-label">Ingresos</span>
+                <span class="fs-value">{{ formatCurrency(r.finance.totalIncome) }}</span>
+              </div>
+              <div class="finance-stat expense">
+                <span class="fs-label">Gastos</span>
+                <span class="fs-value">{{ formatCurrency(r.finance.totalExpenses) }}</span>
+              </div>
+              <div class="finance-stat balance" [class.negative]="r.finance.balance < 0">
+                <span class="fs-label">Balance</span>
+                <span class="fs-value">{{ formatCurrency(r.finance.balance) }}</span>
+              </div>
+            </div>
+
+            @if (r.finance.topExpenseCategories.length > 0) {
+              <div class="cat-bars">
+                <p class="cat-title">Top gastos por categoría</p>
+                @for (cat of r.finance.topExpenseCategories; track cat.name) {
+                  <div class="cat-row">
+                    <div class="cat-info">
+                      <span
+                        class="cat-dot"
+                        [style.background]="cat.color ?? '#888'"
+                      ></span>
+                      <span class="cat-name">{{ cat.name }}</span>
+                      <span class="cat-amount">{{ formatCurrency(cat.spent) }}</span>
+                    </div>
+                    <div class="cat-bar-track">
+                      <div
+                        class="cat-bar-fill"
+                        [style.width]="barWidth(cat.spent, r.finance.topExpenseCategories[0].spent)"
+                        [style.background]="cat.color ?? '#888'"
+                      ></div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          }
+        </section>
+
+      </div>
+
+      <!-- Right column -->
+      <div class="right-col">
+
+        <!-- Goals section -->
+        <section class="review-section">
+          <h2 class="section-title">
+            <span class="section-icon goals">◎</span>
+            Metas
+          </h2>
+
+          @if (r.goals.goals.length === 0) {
+            <p class="empty-note">Sin metas activas.</p>
+          } @else {
+            <div class="goals-list">
+              @for (goal of r.goals.goals; track goal.id) {
+                <div class="goal-item">
+                  <div class="goal-header">
+                    <span class="goal-title">{{ goal.title }}</span>
+                    <span class="goal-pct">{{ goal.progress }}%</span>
+                  </div>
+                  <div class="goal-bar-track">
+                    <div
+                      class="goal-bar-fill"
+                      [style.width]="goal.progress + '%'"
+                    ></div>
+                  </div>
+                  @if (goal.area) {
+                    <span class="goal-area">{{ goal.area.name }}</span>
+                  }
+                </div>
+              }
+            </div>
+          }
+
+          @if (r.goals.milestonesCompletedThisWeek.length > 0) {
+            <div class="milestones">
+              <p class="milestones-title">Hitos completados esta semana</p>
+              @for (m of r.goals.milestonesCompletedThisWeek; track m.id) {
+                <div class="milestone-item">
+                  <span class="milestone-check">✓</span>
+                  <div>
+                    <span class="milestone-title">{{ m.title }}</span>
+                    <span class="milestone-goal">{{ m.goal.title }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </section>
+
+        <!-- Inbox & Ideas section -->
+        <section class="review-section">
+          <h2 class="section-title">
+            <span class="section-icon inbox">◈</span>
+            Inbox & Ideas
+          </h2>
+
+          <div class="inbox-stats">
+            <div class="inbox-stat">
+              <span class="is-value">{{ r.inbox.ideasCaptured }}</span>
+              <span class="is-label">ideas capturadas</span>
+            </div>
+            <div class="inbox-stat">
+              <span class="is-value">{{ r.inbox.processed }}</span>
+              <span class="is-label">items procesados</span>
+            </div>
+            <div class="inbox-stat" [class.warning]="r.inbox.pendingCount > 10">
+              <span class="is-value">{{ r.inbox.pendingCount }}</span>
+              <span class="is-label">pendientes en inbox</span>
+            </div>
+          </div>
+
+          @if (r.inbox.pendingCount > 10) {
+            <p class="inbox-warning">
+              Tienes muchos items sin procesar. Dedica 10 min al inbox esta semana.
+            </p>
+          }
+        </section>
+
+        <!-- Reflection prompt -->
+        <section class="review-section reflection-section">
+          <h2 class="section-title">
+            <span class="section-icon reflect">✦</span>
+            Reflexión
+          </h2>
+          <ul class="reflection-prompts">
+            <li>¿Qué fue lo más importante que logré?</li>
+            <li>¿Qué me interrumpió o distrajó más?</li>
+            <li>¿Qué hábito necesito proteger la próxima semana?</li>
+            <li>¿Hay algo que deba eliminar de mi lista?</li>
+          </ul>
+        </section>
+
+      </div>
+    </div>
+  }
+
+  @if (!loading() && error()) {
+    <app-error-state (retry)="retry()" />
+  }
+
+</div>

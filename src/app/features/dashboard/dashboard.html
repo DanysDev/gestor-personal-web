@@ -1,0 +1,257 @@
+<app-topbar [eyebrow]="todayLabel()" [title]="topbarTitle()">
+  <app-button headerAction (onClick)="goTo('/inbox')">Capturar</app-button>
+</app-topbar>
+
+<section class="quick-capture" aria-label="Captura rapida">
+  <input
+    type="text"
+    placeholder="Captura una tarea, idea, gasto o recordatorio..."
+    [formControl]="captureForm.controls.content"
+    (keydown.enter)="capture()"
+  />
+  <app-button variant="secondary" [loading]="capturing()" (onClick)="capture()">Guardar</app-button>
+</section>
+
+@if (loading()) {
+  <section class="dashboard-grid">
+
+    <!-- Tareas skeleton (span-2) -->
+    <article class="sk-card span-2">
+      <div class="sk-header">
+        <div class="sk-header-left">
+          <app-skeleton variant="text" width="48px" height="10px" />
+          <app-skeleton variant="text" width="120px" height="20px" />
+        </div>
+        <app-skeleton variant="rect" width="90px" height="24px" />
+      </div>
+      <div class="sk-task-row">
+        <app-skeleton variant="circle" width="18px" height="18px" />
+        <div class="sk-task-text">
+          <app-skeleton variant="text" width="55%" height="14px" />
+          <app-skeleton variant="text" width="28%" height="10px" />
+        </div>
+      </div>
+      <div class="sk-task-row">
+        <app-skeleton variant="circle" width="18px" height="18px" />
+        <div class="sk-task-text">
+          <app-skeleton variant="text" width="70%" height="14px" />
+          <app-skeleton variant="text" width="35%" height="10px" />
+        </div>
+      </div>
+    </article>
+
+    <!-- Habitos skeleton (1 col) -->
+    <article class="sk-card">
+      <div class="sk-header">
+        <div class="sk-header-left">
+          <app-skeleton variant="text" width="56px" height="10px" />
+          <app-skeleton variant="text" width="48px" height="20px" />
+        </div>
+      </div>
+      <div class="sk-pills-row">
+        <app-skeleton variant="rect" width="88px" height="28px" />
+        <app-skeleton variant="rect" width="104px" height="28px" />
+      </div>
+      <app-skeleton variant="text" width="65%" height="10px" />
+    </article>
+
+    <!-- Finanzas skeleton (1 col) -->
+    <article class="sk-card">
+      <div class="sk-header">
+        <div class="sk-header-left">
+          <app-skeleton variant="text" width="64px" height="10px" />
+          <app-skeleton variant="text" width="136px" height="20px" />
+        </div>
+      </div>
+      <app-skeleton variant="text" width="48%" height="28px" />
+      <div class="sk-finance-row">
+        <app-skeleton variant="text" width="72px" height="12px" />
+        <app-skeleton variant="text" width="72px" height="12px" />
+      </div>
+      <app-skeleton variant="rect" width="100%" height="34px" />
+    </article>
+
+    <!-- Metas skeleton (span-2) -->
+    <article class="sk-card span-2">
+      <div class="sk-header">
+        <div class="sk-header-left">
+          <app-skeleton variant="text" width="44px" height="10px" />
+          <app-skeleton variant="text" width="128px" height="20px" />
+        </div>
+      </div>
+      <div class="sk-goal-row">
+        <div class="sk-goal-text">
+          <app-skeleton variant="text" width="55%" height="14px" />
+          <app-skeleton variant="text" width="38%" height="10px" />
+        </div>
+        <app-skeleton variant="rect" width="140px" height="8px" />
+      </div>
+      <app-skeleton variant="rect" width="100px" height="32px" />
+    </article>
+
+    <!-- Inbox skeleton (1 col) -->
+    <article class="sk-card">
+      <div class="sk-header">
+        <div class="sk-header-left">
+          <app-skeleton variant="text" width="44px" height="10px" />
+          <app-skeleton variant="text" width="136px" height="20px" />
+        </div>
+      </div>
+      <app-skeleton variant="text" width="80%" height="12px" />
+      <app-skeleton variant="rect" width="100%" height="34px" />
+    </article>
+
+    <!-- Revision skeleton (1 col) -->
+    <article class="sk-card">
+      <div class="sk-header">
+        <div class="sk-header-left">
+          <app-skeleton variant="text" width="64px" height="10px" />
+          <app-skeleton variant="text" width="72px" height="20px" />
+        </div>
+      </div>
+      <app-skeleton variant="text" width="72%" height="12px" />
+      <app-skeleton variant="rect" width="100%" height="34px" />
+    </article>
+
+  </section>
+} @else if (loadError()) {
+  <app-error-state (retry)="load()" />
+} @else {
+  <section class="dashboard-grid">
+    <article class="panel span-2">
+      <app-panel
+        [padding]="true"
+        headerKicker="Foco"
+        headerKickerVariant="productivity"
+        headerTitle="Tareas de hoy"
+      >
+        <span class="panel-badge" headerAction>
+          {{ pendingCount() }} pendientes
+        </span>
+
+        @if (todayTasks().length === 0) {
+          <app-empty-state
+            title="No hay tareas prioritarias"
+            description="Disfruta el dia o captura algo nuevo."
+          />
+        } @else {
+          <div class="task-list">
+            @for (task of todayTasks(); track task.id) {
+              <label class="task-item" [class.done]="task.status === 'COMPLETADA'">
+                <input
+                  type="checkbox"
+                  [checked]="task.status === 'COMPLETADA'"
+                  [disabled]="task.status === 'COMPLETADA'"
+                  (change)="completeTask(task.id)"
+                />
+                <span>
+                  <strong>{{ task.title }}</strong>
+                  <small>
+                    {{ task.area?.name ?? 'Sin area' }}
+                    @if (task.priority === 'ALTA' || task.priority === 'URGENTE') { · Alta prioridad }
+                  </small>
+                </span>
+              </label>
+            }
+          </div>
+        }
+      </app-panel>
+    </article>
+
+    <app-panel
+      [padding]="true"
+      headerKicker="Habitos"
+      headerKickerVariant="habits"
+      headerTitle="Hoy"
+    >
+      @if (habitsAvailable()) {
+        <div class="habit-stack">
+          @for (habit of habitsData()!.habits; track habit.id) {
+            <button class="habit-pill" [class.done]="habit.doneToday" (click)="toggleHabit(habit.id)">
+              @if (habit.doneToday) { ✓ } {{ habit.name }}
+            </button>
+          }
+        </div>
+        <small class="habit-summary-text">
+          {{ habitsData()!.todayCompleted }} / {{ habitsData()!.todayTotal }} completados
+          · {{ habitsData()!.weeklyRate }}% semanal
+        </small>
+      } @else {
+        <p class="muted">Crea habitos para registrar tu constancia diaria.</p>
+        <app-button size="sm" variant="secondary" (onClick)="goTo('/habits')">Crear habito</app-button>
+      }
+    </app-panel>
+
+    <app-panel
+      [padding]="true"
+      headerKicker="Finanzas"
+      headerKickerVariant="finance"
+      headerTitle="Balance del mes"
+    >
+      @if (financeData()?.available) {
+        <strong class="metric-value" [class.positive]="financeData()!.balance >= 0" [class.negative]="financeData()!.balance < 0">
+          {{ formatCurrency(financeData()!.balance) }}
+        </strong>
+        <div class="finance-row">
+          <span class="finance-item income">↑ {{ formatCurrency(financeData()!.totalIncome) }}</span>
+          <span class="finance-item expense">↓ {{ formatCurrency(financeData()!.totalExpenses) }}</span>
+        </div>
+        <app-button variant="ghost" [fullWidth]="true" (onClick)="goTo('/finance')">Ver finanzas</app-button>
+      } @else {
+        <p class="muted">Registra tu primer movimiento para ver el balance aqui.</p>
+        <app-button variant="secondary" [fullWidth]="true" (onClick)="goTo('/finance')">Ir a finanzas</app-button>
+      }
+    </app-panel>
+
+    <article class="panel span-2">
+      <app-panel
+        [padding]="true"
+        headerKicker="Metas"
+        headerKickerVariant="goals"
+        headerTitle="Progreso activo"
+      >
+        @if (goalsAvailable()) {
+          <div class="goal-list">
+            @for (goal of goalsData()!.goals; track goal.id) {
+              <div class="goal-row">
+                <div>
+                  <strong>{{ goal.title }}</strong>
+                  <small>{{ goal.area?.name ?? 'Sin area' }} · {{ goal.progress }}%</small>
+                </div>
+                <div class="progress"><span [style.width.%]="goal.progress"></span></div>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="muted">No hay metas activas. Crea una para dar direccion a tu sistema.</p>
+        }
+        <app-button variant="ghost" (onClick)="goTo('/goals')">Ver metas</app-button>
+      </app-panel>
+    </article>
+
+    <app-panel
+      [padding]="true"
+      headerKicker="Inbox"
+      headerKickerVariant="ideas"
+      headerTitle="Captura pendiente"
+    >
+      <p class="muted">
+        {{ inboxPending() }} items sin clasificar.
+        @if (inboxExpenses() > 0) {
+          {{ inboxExpenses() }} gastos pendientes.
+        }
+      </p>
+      <app-button variant="secondary" [fullWidth]="true" (onClick)="goTo('/inbox')">Revisar inbox</app-button>
+    </app-panel>
+
+    <app-panel
+      [padding]="true"
+      headerKicker="Revision"
+      headerKickerVariant="reviews"
+      headerTitle="Semana"
+    >
+      <p class="muted">Cierra la semana con preguntas breves.</p>
+      <app-button variant="secondary" [fullWidth]="true" (onClick)="goTo('/reviews')">Iniciar revision</app-button>
+    </app-panel>
+  </section>
+}

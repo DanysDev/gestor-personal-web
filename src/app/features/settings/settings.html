@@ -1,0 +1,204 @@
+<div class="settings-page">
+
+  <div class="page-header">
+    <h1 class="page-title">Configuración</h1>
+    <p class="page-subtitle">Gestiona tu perfil y seguridad de la cuenta.</p>
+  </div>
+
+  @if (loading()) {
+    <div class="settings-grid">
+
+      <!-- Perfil skeleton -->
+      <section class="settings-card">
+        <div class="sk-hd"><app-skeleton variant="text" width="72px" height="18px" /></div>
+
+        <div class="avatar-row">
+          <app-skeleton variant="circle" width="56px" height="56px" />
+          <div class="avatar-meta">
+            <app-skeleton variant="text" width="120px" height="15px" />
+            <app-skeleton variant="text" width="164px" height="12px" />
+            <app-skeleton variant="text" width="190px" height="10px" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <app-skeleton variant="text" width="112px" height="12px" />
+          <app-skeleton variant="rect" width="100%" height="38px" />
+        </div>
+        <div class="form-group">
+          <app-skeleton variant="text" width="112px" height="12px" />
+          <app-skeleton variant="rect" width="100%" height="38px" />
+        </div>
+        <div class="form-group">
+          <app-skeleton variant="text" width="144px" height="12px" />
+          <app-skeleton variant="rect" width="100%" height="38px" />
+          <app-skeleton variant="text" width="176px" height="10px" />
+        </div>
+
+        <app-skeleton variant="rect" width="140px" height="36px" />
+      </section>
+
+      <!-- Seguridad skeleton -->
+      <section class="settings-card">
+        <div class="sk-hd"><app-skeleton variant="text" width="80px" height="18px" /></div>
+        <div class="sk-desc"><app-skeleton variant="text" width="244px" height="12px" /></div>
+
+        <div class="form-group">
+          <app-skeleton variant="text" width="132px" height="12px" />
+          <app-skeleton variant="rect" width="100%" height="38px" />
+        </div>
+        <div class="form-group">
+          <app-skeleton variant="text" width="132px" height="12px" />
+          <app-skeleton variant="rect" width="100%" height="38px" />
+        </div>
+        <div class="form-group">
+          <app-skeleton variant="text" width="152px" height="12px" />
+          <app-skeleton variant="rect" width="100%" height="38px" />
+        </div>
+
+        <app-skeleton variant="rect" width="164px" height="36px" />
+      </section>
+
+    </div>
+  }
+
+  @if (!loading() && profile(); as p) {
+    <div class="settings-grid">
+
+      <!-- ── Perfil ── -->
+      <section class="settings-card">
+        <h2 class="card-title">Perfil</h2>
+
+        <div class="avatar-row">
+          <div class="avatar">{{ initials() }}</div>
+          <div class="avatar-meta">
+            <span class="avatar-name">{{ p.displayName ?? p.name ?? p.email }}</span>
+            <span class="avatar-email">{{ p.email }}</span>
+            <span class="avatar-since">Miembro desde {{ formatDate(p.createdAt) }}</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="displayName">Nombre a mostrar</label>
+          <input
+            id="displayName"
+            class="form-input"
+            type="text"
+            placeholder="¿Cómo quieres que te llamemos?"
+            [ngModel]="displayNameField()"
+            (ngModelChange)="displayNameField.set($event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="name">Nombre completo</label>
+          <input
+            id="name"
+            class="form-input"
+            type="text"
+            placeholder="Tu nombre real"
+            [ngModel]="nameField()"
+            (ngModelChange)="nameField.set($event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Correo electrónico</label>
+          <input class="form-input readonly" type="email" [value]="p.email" readonly />
+          <span class="form-hint">El email no se puede cambiar.</span>
+        </div>
+
+        @if (profileSuccess()) {
+          <p class="feedback success">{{ profileSuccess() }}</p>
+        }
+        @if (profileError()) {
+          <p class="feedback error">{{ profileError() }}</p>
+        }
+
+        <div class="card-actions">
+          <button
+            class="btn-primary"
+            [disabled]="!profileDirty() || saving()"
+            (click)="saveProfile()"
+          >
+            {{ saving() ? 'Guardando...' : 'Guardar cambios' }}
+          </button>
+        </div>
+      </section>
+
+      <!-- ── Seguridad ── -->
+      <section class="settings-card">
+        <h2 class="card-title">Seguridad</h2>
+        <p class="card-desc">Cambia tu contraseña. Mínimo 8 caracteres.</p>
+
+        <div class="form-group">
+          <label class="form-label" for="currentPwd">Contraseña actual</label>
+          <input
+            id="currentPwd"
+            class="form-input"
+            [type]="showPasswords() ? 'text' : 'password'"
+            placeholder="••••••••"
+            [ngModel]="currentPassword()"
+            (ngModelChange)="currentPassword.set($event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="newPwd">Nueva contraseña</label>
+          <input
+            id="newPwd"
+            class="form-input"
+            [type]="showPasswords() ? 'text' : 'password'"
+            placeholder="Mínimo 8 caracteres"
+            [ngModel]="newPassword()"
+            (ngModelChange)="newPassword.set($event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirmPwd">Confirmar contraseña</label>
+          <input
+            id="confirmPwd"
+            class="form-input"
+            [class.input-error]="passwordMismatch()"
+            [type]="showPasswords() ? 'text' : 'password'"
+            placeholder="Repite la nueva contraseña"
+            [ngModel]="confirmPassword()"
+            (ngModelChange)="confirmPassword.set($event)"
+          />
+          @if (passwordMismatch()) {
+            <span class="form-hint error-hint">Las contraseñas no coinciden.</span>
+          }
+        </div>
+
+        <label class="show-pwd-toggle">
+          <input
+            type="checkbox"
+            [checked]="showPasswords()"
+            (change)="showPasswords.set(!showPasswords())"
+          />
+          Mostrar contraseñas
+        </label>
+
+        @if (passwordSuccess()) {
+          <p class="feedback success">{{ passwordSuccess() }}</p>
+        }
+        @if (passwordError()) {
+          <p class="feedback error">{{ passwordError() }}</p>
+        }
+
+        <div class="card-actions">
+          <button
+            class="btn-primary"
+            [disabled]="!passwordValid() || saving()"
+            (click)="savePassword()"
+          >
+            {{ saving() ? 'Guardando...' : 'Cambiar contraseña' }}
+          </button>
+        </div>
+      </section>
+
+    </div>
+  }
+
+</div>

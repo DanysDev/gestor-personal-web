@@ -1,0 +1,264 @@
+.inbox-composer {
+  margin-bottom: var(--spacing-6);
+  padding: var(--spacing-5);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+}
+
+.composer-label {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-2);
+}
+
+.composer-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.composer-row textarea {
+  width: 100%;
+  padding: var(--spacing-3);
+  min-height: 80px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  resize: vertical;
+  font-family: inherit;
+}
+
+.composer-row textarea:focus {
+  outline: none;
+  border-color: var(--color-accent-productivity);
+  box-shadow: var(--shadow-focus);
+}
+
+.composer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  flex-wrap: wrap;
+}
+
+.type-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.type-chip {
+  padding: var(--spacing-1) var(--spacing-3);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.type-chip:hover {
+  background: var(--color-bg-surface-muted);
+  color: var(--color-text-primary);
+}
+
+.type-chip.active {
+  background: var(--color-accent-productivity);
+  color: var(--color-text-inverse);
+  border-color: var(--color-accent-productivity);
+}
+
+.composer-actions app-button {
+  min-width: 180px;
+}
+
+.inbox-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: var(--spacing-6);
+  align-items: start;
+}
+
+.inbox-layout .span-2 {
+  min-width: 0;
+}
+
+.inbox-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.panel-badge {
+  display: inline-flex;
+  padding: var(--spacing-1) var(--spacing-3);
+  background: var(--color-bg-surface-muted);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.inbox-list {
+  display: flex;
+  flex-direction: column;
+}
+
+// ─── Skeleton helpers ──────────────────────────────────────────────────────
+
+.sk-item-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3) var(--spacing-1);
+  border-bottom: 1px solid var(--color-border-default);
+
+  app-skeleton:first-child { border-radius: var(--radius-full) !important; }
+}
+
+.sk-item-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.shortcut-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.shortcut-list button {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.shortcut-list button:hover {
+  background: var(--color-bg-surface-muted);
+  color: var(--color-text-primary);
+}
+
+.crud-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.crud-form label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.crud-form label > span {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.crud-form input[type='text'],
+.crud-form input[type='date'],
+.crud-form textarea,
+.crud-form select {
+  padding: var(--spacing-2) var(--spacing-3);
+  min-height: 40px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  width: 100%;
+  font-family: inherit;
+}
+
+.crud-form textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.crud-form input:focus,
+.crud-form textarea:focus,
+.crud-form select:focus {
+  outline: none;
+  border-color: var(--color-accent-productivity);
+  box-shadow: var(--shadow-focus);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-4);
+}
+
+.form-note {
+  padding: var(--spacing-3) var(--spacing-4);
+  background: var(--color-bg-app);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+}
+
+.form-note strong {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-1);
+}
+
+.form-note p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 1023px) {
+  .inbox-layout {
+    grid-template-columns: 1fr;
+  }
+  .inbox-side {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .composer-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .composer-actions app-button {
+    min-width: 0;
+  }
+}
